@@ -5067,6 +5067,60 @@ Response example
 | action | String | Auto earn operation action `turn_on` `turn_off` `amend` (Deprecated) |
 | apr | String | Minimum lending APR (Deprecated) |
 
+### Get auto earn info
+
+Retrieve the currencies that support auto earn, with the current auto earn APR and the auto earn quota of each currency. The APR is returned whether or not auto earn is turned on for the currency.
+
+#### Rate limit: 5 requests per 2 seconds
+
+#### Rate limit rule: User ID
+
+#### HTTP Request
+
+`GET /api/v5/account/auto-earn-info`
+
+Request example
+
+```
+GET /api/v5/account/auto-earn-info?ccy=USDT
+```
+
+#### Request parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| ccy | String | No | Currency, e.g. `BTC`Returns all currencies that support auto earn if not specified |
+| earnType | String | No | Auto earn type`0`: auto earn (auto lend, auto staking) `1`: auto earn (USDG earn) The default value is `0` |
+
+Response example
+
+```
+{
+ "code":"0",
+ "msg":"",
+ "data":[
+ {
+ "ccy":"USDT",
+ "earnType":"0",
+ "earnApr":"0.0227",
+ "earnQuota":"5000000"
+ }
+ ]
+}
+
+```
+
+#### Response parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| ccy | String | Currency, e.g. `BTC` |
+| earnType | String | Auto earn type`0`: auto earn (auto lend, auto staking) `1`: auto earn (USDG earn) |
+| earnApr | String | Current auto earn APR, e.g. `0.0315` represents `3.15%` |
+| earnQuota | String | Auto earn quota of the master account, in `ccy`The master account and sub-accounts share the same quota.`""` if no upper limit |
+
+If the specified `ccy` does not support the specified `earnType`, an empty array is returned.
+
 ### Set settle currency
 
 Only applicable to USD-margined contract.
@@ -5226,6 +5280,74 @@ Response example
 | > deltaLever | String | Delta leverageApplicable when type is `delta_risk` |
 | > ordList | Array of strings | Unmatched order list, order IDApplicable when type is `isolated_pending_orders`/`pending_orders_options` |
 | > posList | Array of strings | Unmatched position list, position IDApplicable when type is `isolated_margin`/`isolated_contract`/`positions_options` |
+
+### Get Liquidity Booster budget
+
+Retrieve the budget of the current month for each Liquidity Booster program the master account is enrolled in. Each program has its own budget pool shared by all enrolled accounts; `budgetRemaining` is the pool balance, not an amount reserved for the requesting account.
+
+Only programs whose enrollment has taken effect are returned. If the account has no effective enrollment, an empty array is returned. Only master account API keys are supported.
+
+#### Rate limit: 10 requests per 2 seconds
+
+#### Rate limit rule: User ID
+
+#### HTTP Request
+
+`GET /api/v5/account/liquidity-booster-budget`
+
+Request example
+
+```
+GET /api/v5/account/liquidity-booster-budget
+```
+
+#### Request parameters
+
+None
+
+Response example
+
+```
+{
+ "code": "0",
+ "msg": "",
+ "data": [
+ {
+ "programId": "x_perps_spot",
+ "programName": "X-Perps & Spot Booster",
+ "month": "2026-12",
+ "ccy": "USDT",
+ "budgetTotal": "500000",
+ "budgetRemaining": "300000",
+ "uTime": "1796054400000"
+ },
+ {
+ "programId": "tradfi",
+ "programName": "TradFi Booster",
+ "month": "2026-12",
+ "ccy": "USDT",
+ "budgetTotal": "500000",
+ "budgetRemaining": "450000",
+ "uTime": "1796054400000"
+ }
+ ]
+}
+
+```
+
+#### Response parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| programId | String | Program ID`x_perps_spot`: X-Perps & Spot Booster`tradfi`: TradFi Booster |
+| programName | String | Program name, for display only. Use `programId` to identify the program. |
+| month | String | The month the budget applies to, in `YYYY-MM` format, UTC+8 |
+| ccy | String | Budget currency, e.g. `USDT` |
+| budgetTotal | String | Total budget of the program for the month |
+| budgetRemaining | String | Remaining budget of the program for the month, shared by all enrolled accounts`0` means the budget is used up |
+| uTime | String | The time the budget data was last calculated, Unix timestamp format in milliseconds, e.g. `1597026383085` |
+
+The budget data is updated hourly. Use `uTime` to check when it was last calculated.Sub-account API keys return error code `50030`.
 
 ### Adjust demo account balance
 

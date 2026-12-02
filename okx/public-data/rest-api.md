@@ -1665,7 +1665,7 @@ Response Example
 
 ### Get security fund
 
-Get security fund balance information
+Get security fund balance information. Returns records from the last 30 days.
 
 #### Rate Limit: 10 requests per 2 seconds
 
@@ -1678,7 +1678,7 @@ Get security fund balance information
 Request Example
 
 ```
-GET /api/v5/public/insurance-fund?instType=SWAP&uly=BTC-USD
+GET /api/v5/public/insurance-fund?instType=SWAP&instFamily=BTC-USD
 ```
 
 ```
@@ -1691,7 +1691,7 @@ publicDataAPI = PublicData.PublicAPI(flag=flag)
 # Get security fund balance information
 result = publicDataAPI.get_insurance_fund(
  instType="SWAP",
- uly="BTC-USD"
+ instFamily="BTC-USD"
 )
 print(result)
 ```
@@ -1701,7 +1701,7 @@ print(result)
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | instType | String | Yes | Instrument type`MARGIN``SWAP``FUTURES``OPTION` |
-| type | String | No | Type`liquidation_balance_deposit``bankruptcy_loss``platform_revenue`(Deprecated, returns empty values. To be removed in a future update) `adl`(Deprecated, returns empty values. To be removed in a future update) The default is `all type` |
+| type | String | No | Type`liquidation_balance_deposit``bankruptcy_loss``rebalance`Returns all types if not specified |
 | instFamily | String | Conditional | Instrument familyRequired for `FUTURES`/`SWAP`/`OPTION` |
 | ccy | String | Conditional | Currency, only applicable to `MARGIN` |
 | before | String | No | Pagination of data to return records newer than the requested `ts` |
@@ -1717,12 +1717,9 @@ Response Example
  {
  "details": [
  {
- "adlType": "",
  "amt": "1343.1308",
  "balance": "1369179138.7489",
  "ccy": "ETH",
- "maxBal": "",
- "maxBalTs": "",
  "ts": "1704883083000",
  "type": "liquidation_balance_deposit"
  }
@@ -1746,16 +1743,12 @@ Response Example
 | instType | String | Instrument type |
 | details | Array of objects | security fund data |
 | > balance | String | The balance of security fund |
-| > amt | String | The change in the balance of security fund Applicable when type is `liquidation_balance_deposit` or `bankruptcy_loss` |
+| > amt | String | The change in the balance of security fundFor `rebalance`, the net transfer amount of the day, with its sign |
 | > ccy | String | The currency of security fund |
-| > type | String | The type of security fund`liquidation_balance_deposit``bankruptcy_loss``platform_revenue`(Deprecated, returns empty values)`adl`(Deprecated, returns empty values) |
-| > maxBal | String | Maximum security fund balance in the past eight hours Only applicable when type is `adl`(Deprecated, returns empty values) |
-| > maxBalTs | String | Timestamp when security fund balance reached maximum in the past eight hours, Unix timestamp format in milliseconds, e.g. `1597026383085` Only applicable when type is `adl`(Deprecated, returns empty values) |
-| > decRate | String | Real-time security fund decline rate (compare balance and maxBal) Only applicable when type is `adl`(Deprecated) |
-| > adlType | String | ADL related events `rate_adl_start`: ADL begins due to high security fund decline rate `bal_adl_start`: ADL begins due to security fund balance falling `pos_adl_start`：ADL begins due to the volume of liquidation orders falls to a certain level (only applicable to premarket symbols) `adl_end`: ADL ends Only applicable when type is `adl`(Deprecated, returns empty values) |
+| > type | String | The type of security fund`liquidation_balance_deposit``bankruptcy_loss``rebalance`: fund transfers between the security fund and other platform accounts |
 | > ts | String | The update timestamp of security fund. Unix timestamp format in milliseconds, e.g. `1597026383085` |
 
-The `regular_update` type has been removed. The `adl` and `platform_revenue` types are deprecated and currently return empty values; they will be removed in a future update. The `amt` field presents the difference in security fund balance when the `type` is `liquidation_balance_deposit` or `bankruptcy_loss`, which is generated once per day around 08:00 am (UTC).
+Data is retained for the last 30 days. The `amt` of `liquidation_balance_deposit` and `bankruptcy_loss` records is generated once per day around 08:00 am (UTC). `rebalance` records are aggregated per day; days with a zero net amount are not returned.
 
 ### Unit convert
 
