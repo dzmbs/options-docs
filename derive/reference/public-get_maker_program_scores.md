@@ -1,195 +1,221 @@
----
-updatedAt: 2025-10-08T19:45:40.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_maker_program_scores
 
-# Get Maker Program Scores
+> Returns the wallet-level score breakdown for one maker-program epoch, including square-rooted coverage and quality components, traded-volume multiplier, holder boost, volume, and epoch totals.
 
-### Method Name
 
-#### `public/get_maker_program_scores`
 
-Get scores breakdown by maker program.
+## OpenAPI
 
-### Parameters
+````yaml /openapi.json post /public/get_maker_program_scores
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_maker_program_scores:
+    post:
+      tags:
+        - Maker Scoring
+      summary: public/get_maker_program_scores
+      description: >-
+        Returns the wallet-level score breakdown for one maker-program epoch,
+        including square-rooted coverage and quality components, traded-volume
+        multiplier, holder boost, volume, and epoch totals.
+      operationId: public_get_maker_program_scores
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetMakerProgramScoresParams'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetMakerProgramScoresResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetMakerProgramScoresParams:
+      type: object
+      required:
+        - epoch_start_timestamp
+        - program_name
+      properties:
+        epoch_start_timestamp:
+          type: integer
+          format: int64
+        program_name:
+          type: string
+    GetMakerProgramScoresResponse:
+      type: object
+      required:
+        - program
+        - scores
+        - total_score
+        - total_volume
+      properties:
+        program:
+          $ref: '#/components/schemas/ProgramResponse'
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoreBreakdown'
+        total_score:
+          type: string
+        total_volume:
+          type: string
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    ProgramResponse:
+      type: object
+      required:
+        - asset_types
+        - currencies
+        - end_timestamp
+        - min_notional
+        - name
+        - rewards
+        - start_timestamp
+      properties:
+        asset_types:
+          type: array
+          items:
+            type: string
+        currencies:
+          type: array
+          items:
+            type: string
+        end_timestamp:
+          type: integer
+          format: int64
+        min_notional:
+          type: string
+        name:
+          type: string
+        rewards:
+          type: object
+          additionalProperties:
+            type: string
+        start_timestamp:
+          type: integer
+          format: int64
+    ScoreBreakdown:
+      type: object
+      required:
+        - coverage_score
+        - holder_boost
+        - quality_score
+        - total_score
+        - volume
+        - volume_multiplier
+        - wallet
+      properties:
+        coverage_score:
+          type: string
+        holder_boost:
+          type: string
+        quality_score:
+          type: string
+        total_score:
+          type: string
+        volume:
+          type: string
+        volume_multiplier:
+          type: string
+        wallet:
+          type: string
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>epoch_start_timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Start timestamp of the program epoch</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>program_name</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Program name</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+````
 
-### Response
+## Related topics
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>result</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>total_score</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total score across all market makers for the epoch</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>total_volume</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total volume across all market makers for the epoch</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>program</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Program details</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>end_timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>End timestamp of the epoch</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>min_notional</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Minimum dollar notional to quote for eligibility</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>name</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Name of the program</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>start_timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Start timestamp of the epoch</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>asset_types</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>array&nbsp;of&nbsp;strings</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>List of asset types covered by the program</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>currencies</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>array&nbsp;of&nbsp;strings</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>List of currencies covered by the program</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.program.</span>
-    <strong>rewards</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Rewards for the program as a token -&gt; total reward amount mapping</span>
-  </td>
-</tr><tr>
-  <td className="ws-row-blank"></td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>scores</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>array&nbsp;of&nbsp;objects</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Scores breakdown of the program by market maker</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>coverage_score</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Coverag component of the score of the account for this program</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>holder_boost</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>A custom account multiplier for the score due to holding tokens</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>quality_score</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Quality component of the score of the account for this program</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>total_score</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total score of the account for this program</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>volume</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Volume traded by the account for this epoch</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>volume_multiplier</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Multiplier for the volume traded by the account</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.scores[].</span>
-    <strong>wallet</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Wallet address of the account</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+- [public/get_maker_programs](https://docs.derive.xyz/api-reference/maker-scoring/publicget_maker_programs.md)
+- [public/get_instrument](https://docs.derive.xyz/api-reference/market-data/publicget_instrument.md)
+- [Rate Limits for Integrators and Market Makers](https://docs.derive.xyz/integrators/trading/rate-limits.md)
 
-### Example
 
-```shell
-{request_example_shell}
-```
-```javascript
-{request_example_javascript}
-```
-```python
-{request_example_python}
-```
-
-> The above command returns JSON structured like this:
-
-```json
-{response_example_json}
-```
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

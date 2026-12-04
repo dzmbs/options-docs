@@ -452,7 +452,7 @@ Take Profit / Stop Loss Order**
 | > newChaseVal | String | Conditional | New chase value. Non-negative, interpreted per the order's existing `chaseType`. It cannot cross the `0` ↔ non-`0` boundary of the original `chaseVal` — tracking the best bid/ask directly (`0`) and a distance offset (`>0`) are not interchangeable. |
 | > newMaxChaseVal | String | Conditional | New maximum chase distance value. Positive, interpreted per the existing `maxChaseType`. Only applicable when maximum chase is enabled. |
 
-Response Example
+**Response Example
 
 ```
 {
@@ -1083,6 +1083,8 @@ Response Example
 
 Retrieve algo orders (includes `trigger` order, `oco` order, `conditional` order). Data will not be pushed when first subscribed. Data will only be pushed when there are order updates.
 
+Push limitation:** For trigger orders (`ordType=trigger`), if order placement fails due to insufficient balance after the order is triggered (`failCode=51008`), this channel currently does not push the corresponding `order_failed` status update. Use the REST API to query the algo order status and failure reason.
+
 #### URL Path
 
 /ws/v5/business (required login)
@@ -1352,7 +1354,7 @@ Push Data Example: single
 | > tdMode | String | Trade mode`cross`: cross`isolated`: isolated`cash`: cash |
 | > tgtCcy | String | Order quantity unit setting for `sz``base_ccy`: Base currency`quote_ccy`: Quote currencyOnly applicable to `SPOT` Market OrdersDefault is `quote_ccy` for buy, `base_ccy` for sell |
 | > lever | String | Leverage, from `0.01` to `125`. Only applicable to `MARGIN/FUTURES/SWAP` |
-| > state | String | Order status `live`: to be effective `effective`: effective `canceled`: canceled `order_failed`: order failed`partially_failed`: partially failed`partially_effective`: partially effective |
+| > state | String | Order status `live`: to be effective `effective`: effective `canceled`: canceled `order_failed`: order failed`partially_failed`: partially failed`partially_effective`: partially effectiveNote: For trigger orders, `order_failed` status updates caused by insufficient balance after triggering (`failCode=51008`) are currently not pushed. See the push limitation for this channel. |
 | > tpTriggerPx | String | Take-profit trigger price. |
 | > tpTriggerPxType | String | Take-profit trigger price type. `last`: last price`index`: index price`mark`: mark price |
 | > tpOrdPx | String | Take-profit order price. |
@@ -1376,7 +1378,7 @@ Push Data Example: single
 | > actualSide | String | Actual trigger sideOnly applicable to oco order and conditional order |
 | > triggerTime | String | Trigger time, Unix timestamp format in milliseconds, e.g. `1597026383085` |
 | > reduceOnly | String | Whether the order can only reduce the position size. Valid options: `true` or `false`. |
-| > failCode | String | It represents that the reason that algo order fails to trigger. It is "" when the state is `effective`/`canceled`. There will be value when the state is `order_failed`, e.g. 51008;Only applicable to Stop Order, Trailing Stop Order, Trigger order. |
+| > failCode | String | Reason code for an algo order trigger failure. For data pushed by this channel, this field is an empty string when the state is `canceled` or `effective`, and has a value when the state is `order_failed`.Only applicable to Stop Order, Trailing Stop Order, Trigger order.Note: If a trigger order fails due to insufficient balance after triggering (`failCode=51008`), this channel currently does not push the event. Use the REST API to query it. |
 | > algoClOrdId | String | Client Algo Order ID as assigned by the client. |
 | > reqId | String | Client Request ID as assigned by the client for order amendment. "" will be returned if there is no order amendment. |
 | > amendResult | String | The result of amending the order`-1`: failure `0`: success |

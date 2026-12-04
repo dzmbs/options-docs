@@ -148,9 +148,7 @@ Response Example
 tdMode
 Trade Mode, when placing an order, you need to specify the trade mode.
 Spot mode:****- SPOT and OPTION buyer: cash
-Futures mode:****- Isolated MARGIN (spot margin isolated only): isolated
-- Cross MARGIN: cross
-- SPOT: cash
+Futures mode:****- SPOT: cash
 - Cross FUTURES/SWAP/OPTION: cross
 Multi-currency margin mode:****- Cross SPOT: cross
 - Cross FUTURES/SWAP/OPTION: cross

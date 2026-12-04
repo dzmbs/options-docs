@@ -1,145 +1,220 @@
----
-updatedAt: 2026-01-28T21:18:47.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_referral_performance
 
-# Get Referral Performance
+> Returns broker-program referral performance for a referral code, identified either by the code itself or by the referrer's wallet, over a requested time window (start_ms to end_ms, capped at 28 days). The response includes total notional volume, referred fees, fee rewards, builder fees collected, the applicable fee-share percentage, and a per-role/currency/instrument-type breakdown, all as decimal strings.
 
-### Method Name
 
-#### `public/get_referral_performance`
 
-Get the broker program referral performance. Epochs are 28 days long.
+## OpenAPI
 
-### Parameters
+````yaml /openapi.json post /public/get_referral_performance
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_referral_performance:
+    post:
+      tags:
+        - Referrals
+      summary: public/get_referral_performance
+      description: >-
+        Returns broker-program referral performance for a referral code,
+        identified either by the code itself or by the referrer's wallet, over a
+        requested time window (start_ms to end_ms, capped at 28 days). The
+        response includes total notional volume, referred fees, fee rewards,
+        builder fees collected, the applicable fee-share percentage, and a
+        per-role/currency/instrument-type breakdown, all as decimal strings.
+      operationId: public_get_referral_performance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetReferralPerformanceParams'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetReferralPerformanceResult'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetReferralPerformanceParams:
+      type: object
+      required:
+        - end_ms
+        - start_ms
+      properties:
+        end_ms:
+          description: End timestamp in UTC milliseconds.
+          type: integer
+          format: int64
+        referral_code:
+          description: (Optional) referral code.
+          default: null
+          type:
+            - string
+            - 'null'
+        start_ms:
+          description: Start timestamp in UTC milliseconds.
+          type: integer
+          format: int64
+        wallet:
+          description: (Optional) wallet of the referrer.
+          default: null
+          type:
+            - string
+            - 'null'
+    GetReferralPerformanceResult:
+      type: object
+      required:
+        - fee_share_percentage
+        - referral_code
+        - rewards
+        - stdrv_balance
+        - total_builder_fee_collected
+        - total_fee_rewards
+        - total_notional_volume
+        - total_referred_fees
+      properties:
+        fee_share_percentage:
+          type: string
+        referral_code:
+          type: string
+        rewards:
+          description: Performance by liquidity role / currency / instrument type.
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: object
+              additionalProperties:
+                $ref: '#/components/schemas/ReferralPerformanceByInstrumentType'
+        stdrv_balance:
+          type: string
+        total_builder_fee_collected:
+          type: string
+        total_fee_rewards:
+          type: string
+        total_notional_volume:
+          type: string
+        total_referred_fees:
+          type: string
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    ReferralPerformanceByInstrumentType:
+      description: Referral performance for one `(role, currency, instrument_type)` bucket.
+      type: object
+      required:
+        - builder_fee
+        - fee_reward
+        - notional_volume
+        - referred_fee
+        - unique_traders_referred
+      properties:
+        builder_fee:
+          type: string
+        fee_reward:
+          type: string
+        notional_volume:
+          type: string
+        referred_fee:
+          type: string
+        unique_traders_referred:
+          type: integer
+          format: uint64
+          minimum: 0
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>end_ms</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>End timestamp in UTC milliseconds</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>start_ms</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Start timestamp in UTC milliseconds</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>referral_code</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Optional) referral code</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>wallet</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Optional) wallet of the referrer</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+````
 
-### Response
+## Related topics
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>result</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>fee_share_percentage</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Fee share percentage rewarded to referrer</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>referral_code</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Referral code used to get performance</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>stdrv_balance</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Staked DRV held used to determine fee share percentage</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>total_builder_fee_collected</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total builder fee collected (collected using the extra_fee field in orders)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>total_fee_rewards</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total fee rewards to referrers</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>total_notional_volume</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total referred notional volume</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>total_referred_fees</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total fees paid by referred traders (double counts if both taker and maker of a trade with rebated fees)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>rewards</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Performance by liquidity role / currency / instrument type</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+- [public/get_all_referral_codes](https://docs.derive.xyz/api-reference/referrals/publicget_all_referral_codes.md)
+- [public/get_vault_performance_history](https://docs.derive.xyz/api-reference/vault-shareholders/publicget_vault_performance_history.md)
+- [public/get_vault](https://docs.derive.xyz/api-reference/vault-shareholders/publicget_vault.md)
 
-### Example
 
-```shell
-{request_example_shell}
-```
-```javascript
-{request_example_javascript}
-```
-```python
-{request_example_python}
-```
-
-> The above command returns JSON structured like this:
-
-```json
-{response_example_json}
-```
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -1,297 +1,407 @@
----
-updatedAt: 2026-02-05T21:46:22.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/get_trade_history
 
-# Get Trade History
+> Returns a paginated history of executed trades for a single subaccount or an entire wallet (specify exactly one), with optional filters for a time window, order id, instrument name, or quote id. The response includes the trade records and pagination info with total count and page count.
 
-### Method Name
 
-#### `private/get_trade_history`
 
-Get trade history for a subaccount, with filter parameters.<br />Required minimum session key permission level is `read_only`
+## OpenAPI
 
-### Parameters
+````yaml /openapi.json post /private/get_trade_history
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/get_trade_history:
+    post:
+      tags:
+        - History
+      summary: private/get_trade_history
+      description: >-
+        Returns a paginated history of executed trades for a single subaccount
+        or an entire wallet (specify exactly one), with optional filters for a
+        time window, order id, instrument name, or quote id. The response
+        includes the trade records and pagination info with total count and page
+        count.
+      operationId: private_get_trade_history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetTradeHistoryRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTradesResult'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    GetTradeHistoryRequest:
+      type: object
+      properties:
+        from_timestamp:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        instrument_name:
+          default: null
+          type:
+            - string
+            - 'null'
+        order_id:
+          default: null
+          type:
+            - string
+            - 'null'
+        page:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: uint32
+          minimum: 0
+        page_size:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: uint32
+          minimum: 0
+        quote_id:
+          default: null
+          type:
+            - string
+            - 'null'
+        subaccount_id:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        to_timestamp:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        wallet:
+          default: null
+          type:
+            - string
+            - 'null'
+    PaginatedTradesResult:
+      type: object
+      required:
+        - pagination
+        - subaccount_id
+        - trades
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        subaccount_id:
+          type: integer
+          format: int64
+        trades:
+          type: array
+          items:
+            $ref: '#/components/schemas/TradeHistoryResponse'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    Pagination:
+      description: Response envelope for paginated RPCs.
+      type: object
+      required:
+        - count
+        - num_pages
+      properties:
+        count:
+          type: integer
+          format: uint64
+          minimum: 0
+        num_pages:
+          type: integer
+          format: uint64
+          minimum: 0
+    TradeHistoryResponse:
+      description: >-
+        A trade as returned by `private/get_trade_history`. Mirrors a private
+        trades subscription event, except `batch_status` is the settlement
+        status (`null` until the batch settles).
+      type: object
+      required:
+        - block_trade_id
+        - direction
+        - expected_rebate
+        - extra_fee
+        - index_price
+        - instrument_name
+        - is_transfer
+        - label
+        - liquidity_role
+        - mark_price
+        - op_uuid
+        - order_id
+        - quote_id
+        - realized_pnl
+        - realized_pnl_excl_fees
+        - rfq_id
+        - subaccount_id
+        - timestamp
+        - trade_amount
+        - trade_fee
+        - trade_id
+        - trade_price
+      properties:
+        batch_status:
+          anyOf:
+            - $ref: '#/components/schemas/BatchStatus'
+            - type: 'null'
+        block_trade_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        direction:
+          $ref: '#/components/schemas/Direction'
+        expected_rebate:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        extra_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        index_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        instrument_name:
+          type: string
+        is_transfer:
+          type: boolean
+        label:
+          type: string
+        liquidity_role:
+          $ref: '#/components/schemas/LiquidityRole'
+        mark_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        op_uuid:
+          type: string
+        order_id:
+          type: string
+        quote_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        realized_pnl:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        realized_pnl_excl_fees:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        rfq_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        subaccount_id:
+          type: integer
+          format: int64
+        timestamp:
+          type: integer
+          format: int64
+        trade_amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        trade_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        trade_id:
+          type: string
+        trade_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        tx_hash:
+          type:
+            - string
+            - 'null'
+    BatchStatus:
+      description: >-
+        Batch lifecycle status — the single source of lifecycle truth for every
+        operation in the batch (individual ops carry no status of their own).
+        Each stage has a healthy variant and a corresponding `...Error` variant
+        meaning that stage failed. Serialized as the variant name (string) in
+        API responses.
+      type: string
+      enum:
+        - Batching
+        - Executing
+        - Da
+        - Proving
+        - Settling
+        - Settled
+        - BatchingError
+        - ExecutingError
+        - DaError
+        - ProvingError
+        - SettlingError
+        - SettledError
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    LiquidityRole:
+      type: string
+      enum:
+        - maker
+        - taker
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>from_timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Earliest timestamp to filter by (in ms since Unix epoch). If not provied, defaults to 0.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>instrument_name</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Instrument name to filter by</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>order_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Order id to filter by</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>page</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Page number of results to return (default 1, returns last if above <code>num_pages</code>)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>page_size</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Number of results per page (default 100, max 1000)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>quote_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>If supplied, quote id to filter by. Supports either a concrete UUID, or <code>is_quote</code> and <code>is_not_quote</code> enum</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>subaccount_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccount_id (must be set if wallet is blank)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>to_timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Latest timestamp to filter by (in ms since Unix epoch). If not provied, defaults to returning all data up to current time.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>wallet</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Wallet address (if set, subaccount_id ignored)</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+````
 
-### Response
+## Related topics
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>result</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>subaccount_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccount ID requested, or 0 if not provided</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>pagination</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Pagination info</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.pagination.</span>
-    <strong>count</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total number of items, across all pages</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.pagination.</span>
-    <strong>num_pages</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Number of pages</span>
-  </td>
-</tr><tr>
-  <td className="ws-row-blank"></td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>trades</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>array&nbsp;of&nbsp;objects</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>List of trades</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>direction</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Order direction</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>buy</code> <code>sell</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>expected_rebate</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Expected rebate for this trade</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>extra_fee</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Extra fee in USDC added by the referring client (included in trade fee)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>index_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Index price of the underlying at the time of the trade</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>instrument_name</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Instrument name</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>is_transfer</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>boolean</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Whether the trade was generated through <code>private/transfer_position</code></span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>label</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Optional user-defined label for the order</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>liquidity_role</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Role of the user in the trade</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>maker</code> <code>taker</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>mark_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Mark price of the instrument at the time of the trade</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>order_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Order ID</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>quote_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;null</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Quote ID if the trade was executed via RFQ</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>realized_pnl</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Realized PnL for this trade</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>realized_pnl_excl_fees</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Realized PnL for this trade using cost accounting that excludes fees</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>rfq_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;null</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>RFQ ID if the trade was executed via RFQ</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>subaccount_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccount ID</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Trade timestamp (in ms since Unix epoch)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>trade_amount</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Amount filled in this trade</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>trade_fee</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Base_fee (only takers) + unit_fee (adjusted via rebates / discounts) + extra_fee (set by referrring client))</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>trade_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Trade ID</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>trade_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Price at which the trade was filled</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>transaction_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>The transaction id of the related settlement transaction</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>tx_hash</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;null</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Blockchain transaction hash</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.trades[].</span>
-    <strong>tx_status</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Blockchain transaction status</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>requested</code> <code>pending</code> <code>settled</code> <code>reverted</code> <code>ignored</code> <code>timed_out</code>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+- [private/get_block_trades](https://docs.derive.xyz/api-reference/rfq/privateget_block_trades.md)
+- [private/get_block_trade](https://docs.derive.xyz/api-reference/rfq/privateget_block_trade.md)
+- [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
 
-### Example
 
-```shell
-{request_example_shell}
-```
-```javascript
-{request_example_javascript}
-```
-```python
-{request_example_python}
-```
-
-> The above command returns JSON structured like this:
-
-```json
-{response_example_json}
-```
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

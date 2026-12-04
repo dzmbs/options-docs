@@ -1,145 +1,226 @@
----
-updatedAt: 2025-10-08T19:44:29.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/set_mmp_config
 
-# Set Mmp Config
+> Creates or fully replaces the market maker protection settings for a subaccount and currency. Accepts an amount limit and delta limit (as decimals) plus the rolling interval and freeze duration in milliseconds; omitted limits default to zero. Requires a trading-scoped session key and echoes the applied configuration back.
 
-### Method Name
 
-#### `private/set_mmp_config`
 
-Set the mmp config for the subaccount and currency<br />Required minimum session key permission level is `account`
+## OpenAPI
 
-### Parameters
+````yaml /openapi.json post /private/set_mmp_config
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/set_mmp_config:
+    post:
+      tags:
+        - Market Maker Protection
+      summary: private/set_mmp_config
+      description: >-
+        Creates or fully replaces the market maker protection settings for a
+        subaccount and currency. Accepts an amount limit and delta limit (as
+        decimals) plus the rolling interval and freeze duration in milliseconds;
+        omitted limits default to zero. Requires a trading-scoped session key
+        and echoes the applied configuration back.
+      operationId: private_set_mmp_config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetMmpConfigRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetMmpConfigResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    SetMmpConfigRequest:
+      description: >-
+        `mmp_interval` and `mmp_frozen_time` are specified in milliseconds
+        (rounded up to the nearest whole second).
+      type: object
+      required:
+        - currency
+        - mmp_frozen_time
+        - mmp_interval
+        - subaccount_id
+      properties:
+        currency:
+          type: string
+        mmp_amount_limit:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          default: '0'
+          type: string
+          format: decimal
+        mmp_delta_limit:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          default: '0'
+          type: string
+          format: decimal
+        mmp_frozen_time:
+          type: integer
+          format: uint64
+          minimum: 0
+        mmp_interval:
+          type: integer
+          format: uint64
+          minimum: 0
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    SetMmpConfigResponse:
+      description: 'Echoes the stored config: decimal-string limits, ms intervals.'
+      type: object
+      required:
+        - currency
+        - mmp_amount_limit
+        - mmp_delta_limit
+        - mmp_frozen_time
+        - mmp_interval
+        - subaccount_id
+      properties:
+        currency:
+          type: string
+        mmp_amount_limit:
+          type: string
+        mmp_delta_limit:
+          type: string
+        mmp_frozen_time:
+          type: integer
+          format: uint64
+          minimum: 0
+        mmp_interval:
+          type: integer
+          format: uint64
+          minimum: 0
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>currency</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Currency of this mmp config</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>mmp_frozen_time</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Time interval in ms setting how long the subaccount is frozen after an mmp trigger, if 0 then a manual reset would be required via private/reset_mmp</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>mmp_interval</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Time interval in ms over which the limits are monotored, if 0 then mmp is disabled</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>subaccount_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccount_id for which to set the config</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>mmp_amount_limit</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Maximum total order amount that can be traded within the mmp_interval across all instruments of the provided currency. The amounts are not netted, so a filled bid of 1 and a filled ask of 2 would count as 3.<br />Default: 0 (no limit)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>mmp_delta_limit</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Maximum total delta that can be traded within the mmp_interval across all instruments of the provided currency. This quantity is netted, so a filled order with +1 delta and a filled order with -2 delta would count as -1<br />Default: 0 (no limit)</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+````
 
-### Response
+## Related topics
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>result</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>currency</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Currency of this mmp config</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>mmp_frozen_time</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Time interval in ms setting how long the subaccount is frozen after an mmp trigger, if 0 then a manual reset would be required via private/reset_mmp</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>mmp_interval</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Time interval in ms over which the limits are monotored, if 0 then mmp is disabled</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>subaccount_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccount_id for which to set the config</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>mmp_amount_limit</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Maximum total order amount that can be traded within the mmp_interval across all instruments of the provided currency. The amounts are not netted, so a filled bid of 1 and a filled ask of 2 would count as 3.<br />Default: 0 (no limit)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>mmp_delta_limit</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Maximum total delta that can be traded within the mmp_interval across all instruments of the provided currency. This quantity is netted, so a filled order with +1 delta and a filled order with -2 delta would count as -1<br />Default: 0 (no limit)</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+- [Market Maker Protections on Derive](https://docs.derive.xyz/integrators/trading/market-maker-protections.md)
+- [Market Maker Protection](https://docs.derive.xyz/trading/market-maker-protection.md)
+- [Rate Limits](https://docs.derive.xyz/rate-limits.md)
 
-### Example
 
-```shell
-{request_example_shell}
-```
-```javascript
-{request_example_javascript}
-```
-```python
-{request_example_python}
-```
-
-> The above command returns JSON structured like this:
-
-```json
-{response_example_json}
-```
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

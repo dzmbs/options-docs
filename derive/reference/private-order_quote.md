@@ -1,313 +1,358 @@
----
-updatedAt: 2026-02-27T16:04:53.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/order_quote
 
-# Order Quote
+> Dry-run pricing helper that estimates the outcome of a prospective order without placing it, returning projected fill price and amount, fees, pre/post initial margin, realized PnL, resulting order status and (where relevant) liquidation price and max tradable amount. All monetary values are returned as decimal strings. The private variant requires account-level authentication.
 
-### Method Name
 
-#### `private/order_quote`
 
-Performs a "risk dry run" on an order, returning the estimated fee and whether the order is expected to pass.<br /><br />For market orders, the fill is assumed to happen at the supplied limit price. For accurate results the caller<br />should calculate an expected fill price from orderbook state and add a small buffer to it to account for latency.<br /><br />Should any exception be raised in the process of evaluating the order, a standard RPC error will be returned<br />with the error details.<br />Required minimum session key permission level is `read_only`
+## OpenAPI
 
-### Parameters
+````yaml /openapi.json post /private/order_quote
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/order_quote:
+    post:
+      tags:
+        - Orderbook
+      summary: private/order_quote
+      description: >-
+        Dry-run pricing helper that estimates the outcome of a prospective order
+        without placing it, returning projected fill price and amount, fees,
+        pre/post initial margin, realized PnL, resulting order status and (where
+        relevant) liquidation price and max tradable amount. All monetary values
+        are returned as decimal strings. The private variant requires
+        account-level authentication.
+      operationId: private_order_quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderQuoteRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderQuoteResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    OrderQuoteRequest:
+      description: Parameters for `public/order_quote` and `private/order_quote`.
+      type: object
+      required:
+        - amount
+        - direction
+        - instrument_name
+        - limit_price
+        - max_fee
+        - nonce
+        - signature
+        - signature_expiry_sec
+        - signer
+        - subaccount_id
+      properties:
+        amount:
+          description: >-
+            Order amount in units of the base, as a decimal string (e.g.
+            `"1.5"`) or a JSON number.
+          type: string
+          format: decimal
+        client:
+          default: ''
+          type: string
+        direction:
+          $ref: '#/components/schemas/Direction'
+          description: Order direction
+        extra_fee:
+          description: >-
+            Optional builder fee for the whole order, in USDC, as a decimal
+            string or JSON number. Each fill pays its pro-rata share. Defaults
+            to zero.
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        instrument_name:
+          description: Instrument name
+          type: string
+        is_atomic_signing:
+          default: false
+          type: boolean
+        label:
+          default: ''
+          type: string
+        limit_price:
+          description: Limit price in quote currency, as a decimal string or a JSON number.
+          type: string
+          format: decimal
+        max_fee:
+          description: >-
+            Max fee per unit of volume in quote currency, as a decimal string or
+            a JSON number.
+          type: string
+          format: decimal
+        mmp:
+          default: false
+          type: boolean
+        nonce:
+          description: Nonce.
+          type: string
+        order_type:
+          $ref: '#/components/schemas/OrderType'
+          default: limit
+        reduce_only:
+          default: false
+          type: boolean
+        referral_code:
+          default: ''
+          type: string
+        reject_post_only:
+          default: true
+          type: boolean
+        reject_timestamp:
+          default: 9223372036854776000
+          type: integer
+          format: int64
+        signature:
+          description: Ethereum signature of the order.
+          type: string
+        signature_expiry_sec:
+          description: Signature expiry (unix seconds).
+          type: integer
+          format: int64
+        signer:
+          description: Owner wallet or session key that signed the order.
+          type: string
+        subaccount_id:
+          description: Subaccount ID
+          type: integer
+          format: int64
+        time_in_force:
+          $ref: '#/components/schemas/TimeInForce'
+          default: gtc
+        trigger_price:
+          description: >-
+            Trigger price as a decimal string or JSON number; omit for
+            non-trigger orders.
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        trigger_price_type:
+          anyOf:
+            - $ref: '#/components/schemas/TriggerPriceType'
+            - type: 'null'
+        trigger_type:
+          anyOf:
+            - $ref: '#/components/schemas/TriggerType'
+            - type: 'null'
+    OrderQuoteResponse:
+      description: >-
+        Estimated fill price, fees, and resulting margin for a proposed order —
+        a non-binding dry-run. All price, fee, and margin fields are decimal
+        strings.
+      type: object
+      required:
+        - estimated_fee
+        - estimated_fill_amount
+        - estimated_fill_price
+        - estimated_order_status
+        - estimated_realized_pnl
+        - estimated_realized_pnl_excl_fees
+        - is_valid
+        - post_initial_margin
+        - pre_initial_margin
+        - suggested_max_fee
+      properties:
+        estimated_fee:
+          type: string
+        estimated_fill_amount:
+          type: string
+        estimated_fill_price:
+          type: string
+        estimated_order_status:
+          $ref: '#/components/schemas/OrderStatus'
+        estimated_realized_pnl:
+          type: string
+        estimated_realized_pnl_excl_fees:
+          type: string
+        invalid_reason:
+          type:
+            - string
+            - 'null'
+        is_valid:
+          type: boolean
+        max_amount:
+          type:
+            - string
+            - 'null'
+        post_initial_margin:
+          type: string
+        post_liquidation_price:
+          type:
+            - string
+            - 'null'
+        pre_initial_margin:
+          type: string
+        suggested_max_fee:
+          type: string
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    OrderType:
+      type: string
+      enum:
+        - limit
+        - market
+    TimeInForce:
+      type: string
+      enum:
+        - gtc
+        - post_only
+        - fok
+        - ioc
+    TriggerPriceType:
+      type: string
+      enum:
+        - mark
+        - index
+    TriggerType:
+      type: string
+      enum:
+        - stoploss
+        - takeprofit
+    OrderStatus:
+      type: string
+      enum:
+        - open
+        - filled
+        - rejected
+        - cancelled
+        - expired
+        - untriggered
+        - algo_active
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>amount</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Order amount in units of the base</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>direction</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Order direction</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>buy</code> <code>sell</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>instrument_name</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Instrument name</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>limit_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Limit price in quote currency.<br />This field is still required for market orders because it is a component of the signature. However, market orders will not leave a resting order in the book in case of a partial fill.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>max_fee</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Max fee PER contract, denominated in USDC.<br />For resting orders (maker orders), max_fee must be &gt; 2 x max(taker_fee, maker_fee) x spot_price + extra_fee / amount.For crossing orders (taker order), max_fee must be &gt; maker max_fee + base_fee / fill_amount.<br />Note, in this calculation, regardless of the custom account taker / maker fees, the standard taker / maker fees are used.<br />The max(limit_price, index_price) is used to calculate the notional volume.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>nonce</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Unique nonce defined as (UTC_timestamp in ms)(random_number_up_to_3_digits) (e.g. 1695836058725001, where 001 is the random number).<br />Note, using a random number beyond 3 digits will cause JSON serialization to fail.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>signature</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Ethereum signature of the order</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>signature_expiry_sec</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Unix timestamp in seconds. Order signature becomes invalid after this time, and the system will cancel the order.<br />Expiry MUST be at least 5 min from now.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>signer</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Owner wallet address or registered session key that signed order</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>subaccount_id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccount ID</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>algo_duration_sec</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Total execution window in seconds (required for algo orders)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>algo_num_slices</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Number of child executions to split the order into (required for algo orders)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>algo_type</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Algo order type (twap). Cannot be combined with trigger fields.</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>twap</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>client</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Client that submitted the order</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>extra_fee</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Extra fee in USDC added to the total final fee paid by user and directly sent to client / builder (must be between 0.000001 and 1000 USDC). The <code>referral_code</code> field must also be filled out. See Builder Fee page in docs for more info.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>is_atomic_signing</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>boolean</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Used by vaults to determine whether the signature is an EIP-1271 signature.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>label</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Optional user-defined label for the order</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>mmp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>boolean</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Whether the order is tagged for market maker protections (default false)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>order_type</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Order type:<br />- <code>limit</code>: limit order (default)<br />- <code>market</code>: market order, note that limit_price is still required for market orders, but unfilled order portion will be marked as cancelled</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>limit</code> <code>market</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>reduce_only</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>boolean</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>If true, the order will not be able to increase position's size (default false). If the order amount exceeds available position size, the order will be filled up to the position size and the remainder will be cancelled. This flag is only supported for market orders or non-resting limit orders (IOC or FOK)</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>referral_code</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Optional referral code for the order</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>reject_post_only</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>boolean</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>If true (default), post-only orders that would cross the book are rejected. If false, the limit price is adjusted to be 1 tick away from the BBO instead of rejecting.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>reject_timestamp</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>integer</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>UTC timestamp in ms, if provided the matching engine will reject the order with an error if <code>reject_timestamp</code> &lt; <code>server_time</code>. Note that the timestamp must be consistent with the server time: use <code>public/get_time</code> method to obtain current server time.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>time_in_force</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Time in force behaviour:<br />- <code>gtc</code>: good til cancelled (default)<br />- <code>post_only</code>: a limit order that will be rejected if it crosses any order in the book, i.e. acts as a taker order<br />- <code>fok</code>: fill or kill, will be rejected if it is not fully filled<br />- <code>ioc</code>: immediate or cancel, fill at best bid/ask (market) or at limit price (limit), the unfilled portion is cancelled<br />Note that the order will still expire on the <code>signature_expiry_sec</code> timestamp.</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>gtc</code> <code>post_only</code> <code>fok</code> <code>ioc</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>trigger_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Required for trigger orders) "index" or "mark" price to trigger order at</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>trigger_price_type</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Required for trigger orders) Trigger with "mark" price as "index" price type not supported yet.</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>mark</code> <code>index</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>trigger_type</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Required for trigger orders) "stoploss" or "takeprofit"</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>stoploss</code> <code>takeprofit</code>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+````
 
-### Response
+## Related topics
 
-<div className="rdmd-table">
-  <div className="rdmd-table-inner">
-    <table>
-      <thead>
-        <tr>
-          <th style={{ textAlign: 'left' }}></th>
-        </tr>
-      </thead>
-      <tbody><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>id</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;integer</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font"></span>
-    <strong>result</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>object</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>estimated_fee</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>An estimate for how much the user will actually pay in fees for the order ($ for the whole trade).</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>estimated_fill_amount</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Returns 0 for trigger orders) An estimate the amount that will be instantly crossed upon order submission.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>estimated_fill_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Returns 0 for trigger orders) An estimate for the average fill price of the order.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>estimated_order_status</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>An estimate for the order status after submission. Fully filled orders will be marked as <code>filled</code>, unfilled and partially filled limit orders will be marked as <code>open</code> and partially filled market / IOC orders will be marked as <code>cancelled</code>.</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>open</code> <code>filled</code> <code>cancelled</code> <code>expired</code> <code>untriggered</code> <code>algo_active</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>estimated_realized_pnl</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Returns 0 for trigger orders) An estimate for the realized PnL of the order. For orders with an estimated <code>cancelled</code> status this only includes PnL of the filled amount.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>estimated_realized_pnl_excl_fees</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Returns 0 for trigger orders) An estimate for the realized PnL of the order with cost basis calculated without considering fees. For orders with an estimated <code>cancelled</code> status this only includes PnL of the filled amount.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>invalid_reason</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;null</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Reason for the order being invalid, if any.</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>enum </span><code>Account is currently under maintenance margin requirements, trading is frozen.</code> <code>This order would cause account to fall under maintenance margin requirements.</code> <code>Insufficient buying power, only a single risk-reducing open order is allowed.</code> <code>Insufficient buying power, consider reducing order size.</code> <code>Insufficient buying power, consider reducing order size or canceling other orders.</code> <code>Consider canceling other limit orders or using IOC, FOK, or market orders. This order is risk-reducing, but if filled with other open orders, buying power might be insufficient.</code> <code>Insufficient buying power.</code>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>is_valid</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>boolean</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}><code>True</code> if order is expected to pass margin requirements.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>max_amount</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;null</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Estimated maximum order amount.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>post_initial_margin</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Returns 0 for trigger orders) User's hypothetical margin balance if the order or trade were to get accepted. For maker orders (limit and not IOC/FOK) this also includes the margin locked for other outstanding orders.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>post_liquidation_price</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string&nbsp;or&nbsp;null</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Subaccounts's liquidation price if the order were to be fully filled.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>pre_initial_margin</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>(Returns 0 for trigger orders) User's initial margin balance before the order or trade. For maker orders (limit and not IOC/FOK) this also includes the margin locked for other outstanding orders.</span>
-  </td>
-</tr><tr>
-  <td style={{textAlign: "left"}}>
-    <span className="ws-small-font">result.</span>
-    <strong>suggested_max_fee</strong>&nbsp;
-    <span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>string</span>&nbsp;<span className="ws-required-tag ws-small-font" style={{color: "#e95f6a", marginLeft: "8px", fontSize: "13px"}}>required</span><br /><span className="ws-data-type ws-small-font" style={{color: "#adb4c1", fontSize: "13px"}}>Recommended value for <code>max_fee</code> of the order (per contract).</span>
-  </td>
-</tr></tbody>
-    </table>
-  </div>
-</div>
+- [public/order_quote](https://docs.derive.xyz/api-reference/orderbook/publicorder_quote.md)
+- [Orderbook Trading](https://docs.derive.xyz/trading/order-types.md)
+- [Instrument Names](https://docs.derive.xyz/trading/instrument-names.md)
 
-### Example
 
-```shell
-{request_example_shell}
-```
-```javascript
-{request_example_javascript}
-```
-```python
-{request_example_python}
-```
-
-> The above command returns JSON structured like this:
-
-```json
-{response_example_json}
-```
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -1,202 +1,222 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/liquidate
 
-# Liquidate
+> Bids on an open liquidation auction. Names the bidder's own subaccount, the account being auctioned, the fraction of it to absorb as a whole percent (a multiple of 0.01), and a signed limit price. The limit is compared against the discounted price of the whole remaining account — the quote's estimated_bid_price — not against the cash the bid actually moves, and it is negative for an insolvent auction where the security module pays the bidder. The realized fill is capped at the auction's current maximum proportion, so it can land below the requested percent. Quote the auction first with public/get_live_auctions or the auctions.watch channel: both the price and the fraction on offer move with wall-clock and with the account's mark.
 
-Liquidates a given subaccount using funds from another subaccount. This endpoint has a few limitations:<br />1. If succesful, the RPC will freeze the caller's subaccount until the bid is settled or is reverted on chain.<br />2. The caller's subaccount must not have any open orders.<br />3. The caller's subaccount must have enough withdrawable cash to cover the bid and the buffer margin requirements.
-Required minimum session key permission level is `admin`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/liquidate": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Liquidate",
-        "description": "Liquidates a given subaccount using funds from another subaccount. This endpoint has a few limitations:<br />1. If succesful, the RPC will freeze the caller's subaccount until the bid is settled or is reverted on chain.<br />2. The caller's subaccount must not have any open orders.<br />3. The caller's subaccount must have enough withdrawable cash to cover the bid and the buffer margin requirements.\nRequired minimum session key permission level is `admin`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateLiquidateResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateLiquidateParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PrivateLiquidateParamsSchema": {
-        "required": [
-          "cash_transfer",
-          "last_seen_trade_id",
-          "liquidated_subaccount_id",
-          "nonce",
-          "percent_bid",
-          "price_limit",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "cash_transfer": {
-            "title": "cash_transfer",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount of cash to transfer to a newly created subaccount for bidding. Must be non-negative."
-          },
-          "last_seen_trade_id": {
-            "title": "last_seen_trade_id",
-            "type": "integer",
-            "description": "Last seen trade ID for account being liquidated. Not checked if set to 0."
-          },
-          "liquidated_subaccount_id": {
-            "title": "liquidated_subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID of the account to be liquidated."
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Unique nonce defined as (UTC_timestamp in ms)(random_number_up_to_6_digits) (e.g. 1695836058725001, where 001 is the random number)"
-          },
-          "percent_bid": {
-            "title": "percent_bid",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percent of the liquidated position to bid for. Will bid for the maximum possible percent of the position if set to 1"
-          },
-          "price_limit": {
-            "title": "price_limit",
-            "type": "string",
-            "format": "decimal",
-            "description": "Maximum amount of cash to be paid from bidder to liquidated account (supports negative amounts for insolvent auctions). Not checked if set to 0."
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the order"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Unix timestamp in seconds. Order signature becomes invalid after this time, and the system will cancel the order.Expiry MUST be at least 5 min from now."
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Owner wallet address or registered session key that signed order"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID owned by wallet, that will be doing the bidding."
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateLiquidateResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateLiquidateResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateLiquidateResultSchema": {
-        "required": [
-          "estimated_bid_price",
-          "estimated_discount_pnl",
-          "estimated_percent_bid",
-          "transaction_id"
-        ],
-        "type": "object",
-        "properties": {
-          "estimated_bid_price": {
-            "title": "estimated_bid_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Estimated bid price for this liquidation"
-          },
-          "estimated_discount_pnl": {
-            "title": "estimated_discount_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Estimated profit (increase in the subaccount mark value) if the liquidation is successful."
-          },
-          "estimated_percent_bid": {
-            "title": "estimated_percent_bid",
-            "type": "string",
-            "format": "decimal",
-            "description": "Estimated percent of account the bid will aquire"
-          },
-          "transaction_id": {
-            "title": "transaction_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "The transaction id of the related settlement transaction"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/liquidate
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/liquidate:
+    post:
+      tags:
+        - Liquidations
+      summary: private/liquidate
+      description: >-
+        Bids on an open liquidation auction. Names the bidder's own subaccount,
+        the account being auctioned, the fraction of it to absorb as a whole
+        percent (a multiple of 0.01), and a signed limit price. The limit is
+        compared against the discounted price of the whole remaining account —
+        the quote's estimated_bid_price — not against the cash the bid actually
+        moves, and it is negative for an insolvent auction where the security
+        module pays the bidder. The realized fill is capped at the auction's
+        current maximum proportion, so it can land below the requested percent.
+        Quote the auction first with public/get_live_auctions or the
+        auctions.watch channel: both the price and the fraction on offer move
+        with wall-clock and with the account's mark.
+      operationId: private_liquidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrivateLiquidateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateLiquidateResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    PrivateLiquidateRequest:
+      type: object
+      required:
+        - liquidate_subaccount_id
+        - nonce
+        - percent_of_acc
+        - price_limit
+        - signature
+        - signature_expiry_sec
+        - signer
+        - subaccount_id
+      properties:
+        liquidate_subaccount_id:
+          description: Subaccount being liquidated.
+          type: integer
+          format: uint64
+          minimum: 0
+        nonce:
+          type: string
+        percent_of_acc:
+          description: >-
+            Fraction of the account to liquidate (`"1.0"` = 100%), decimal
+            string or JSON number. Must be a whole percent, i.e. a multiple of
+            `"0.01"`.
+          type: string
+          format: decimal
+        price_limit:
+          description: >-
+            Max total cash paid for the filled portion; negative is a minimum
+            payout in insolvent auctions. `"0"` opts out. Decimal string or JSON
+            number.
+          type: string
+          format: decimal
+        signature:
+          type: string
+        signature_expiry_sec:
+          type: integer
+          format: uint64
+          minimum: 0
+        signer:
+          type: string
+        subaccount_id:
+          description: Bidder subaccount.
+          type: integer
+          format: uint64
+          minimum: 0
+    PrivateLiquidateResponse:
+      type: object
+      required:
+        - op_uuid
+        - operation_id
+      properties:
+        op_uuid:
+          type: string
+        operation_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [Rate Limits](https://docs.derive.xyz/rate-limits.md)
+- [Changelog](https://docs.derive.xyz/changelog.md)
+- [Error Codes](https://docs.derive.xyz/error-codes.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

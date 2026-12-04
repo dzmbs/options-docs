@@ -1,277 +1,288 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/get_account
 
-# Get Account
+> Returns account-level information for a given wallet address: the list of its subaccount IDs, WebSocket rate limits (matching, non-matching, perp, and option messages per second) and any per-endpoint overrides, cancel-on-disconnect and RFQ-maker flags, the account creation timestamp, and a fee_info block with fee discounts and per-instrument maker/taker fee overrides expressed as decimals. Returns an account-not-found error if the wallet has never been registered.
 
-Account details getter
-Required minimum session key permission level is `read_only`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/get_account": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Get Account",
-        "description": "Account details getter\nRequired minimum session key permission level is `read_only`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateGetAccountResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateGetAccountParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PrivateGetAccountParamsSchema": {
-        "required": [
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Ethereum wallet address of account"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetAccountResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateGetAccountResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetAccountResultSchema": {
-        "required": [
-          "cancel_on_disconnect",
-          "fee_info",
-          "is_rfq_maker",
-          "per_endpoint_tps",
-          "subaccount_ids",
-          "wallet",
-          "websocket_matching_tps",
-          "websocket_non_matching_tps",
-          "websocket_option_tps",
-          "websocket_perp_tps"
-        ],
-        "type": "object",
-        "properties": {
-          "cancel_on_disconnect": {
-            "title": "cancel_on_disconnect",
-            "type": "boolean",
-            "description": "Whether cancel on disconnect is enabled for the account"
-          },
-          "creation_timestamp_sec": {
-            "title": "creation_timestamp_sec",
-            "type": "integer",
-            "default": null,
-            "description": "Account creation timestamp in seconds",
-            "nullable": true
-          },
-          "fee_info": {
-            "$ref": "#/components/schemas/AccountFeeInfoSchema"
-          },
-          "is_rfq_maker": {
-            "title": "is_rfq_maker",
-            "type": "boolean",
-            "description": "Whether account allowed to market make RFQs"
-          },
-          "per_endpoint_tps": {
-            "title": "per_endpoint_tps",
-            "type": "object",
-            "description": "If a particular endpoint has a different max TPS, it will be specified here",
-            "additionalProperties": {}
-          },
-          "referral_code": {
-            "title": "referral_code",
-            "type": "string",
-            "default": null,
-            "description": "Referral code for the account (must register with broker program first)",
-            "nullable": true
-          },
-          "subaccount_ids": {
-            "title": "subaccount_ids",
-            "type": "array",
-            "description": "List of subaccount_ids owned by the wallet in `SubAccounts.sol`",
-            "items": {
-              "title": "subaccount_ids",
-              "type": "integer"
-            }
-          },
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Ethereum wallet address"
-          },
-          "websocket_matching_tps": {
-            "title": "websocket_matching_tps",
-            "type": "integer",
-            "description": "Max transactions per second for matching requests over websocket (see `Rate Limiting` in docs)"
-          },
-          "websocket_non_matching_tps": {
-            "title": "websocket_non_matching_tps",
-            "type": "integer",
-            "description": "Max transactions per second for non-matching requests over websocket (see `Rate Limiting` in docs)"
-          },
-          "websocket_option_tps": {
-            "title": "websocket_option_tps",
-            "type": "integer",
-            "description": "Max transactions per second for EACH option instrument over websocket (see `Rate Limiting` in docs)"
-          },
-          "websocket_perp_tps": {
-            "title": "websocket_perp_tps",
-            "type": "integer",
-            "description": "Max transactions per second for EACH perp instrument over websocket (see `Rate Limiting` in docs)"
-          }
-        },
-        "additionalProperties": false
-      },
-      "AccountFeeInfoSchema": {
-        "required": [
-          "base_fee_discount",
-          "option_maker_fee",
-          "option_taker_fee",
-          "perp_maker_fee",
-          "perp_taker_fee",
-          "rfq_maker_discount",
-          "rfq_taker_discount",
-          "spot_maker_fee",
-          "spot_taker_fee"
-        ],
-        "type": "object",
-        "properties": {
-          "base_fee_discount": {
-            "title": "base_fee_discount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Base fee discount"
-          },
-          "option_maker_fee": {
-            "title": "option_maker_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Option maker fee - uses default instrument fee rate if None",
-            "nullable": true
-          },
-          "option_taker_fee": {
-            "title": "option_taker_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Option taker fee - uses default instrument fee rate if None",
-            "nullable": true
-          },
-          "perp_maker_fee": {
-            "title": "perp_maker_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Perp maker fee - uses default instrument fee rate if None",
-            "nullable": true
-          },
-          "perp_taker_fee": {
-            "title": "perp_taker_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Perp taker fee - uses default instrument fee rate if None",
-            "nullable": true
-          },
-          "rfq_maker_discount": {
-            "title": "rfq_maker_discount",
-            "type": "string",
-            "format": "decimal",
-            "description": "RFQ maker fee discount"
-          },
-          "rfq_taker_discount": {
-            "title": "rfq_taker_discount",
-            "type": "string",
-            "format": "decimal",
-            "description": "RFQ taker fee discount"
-          },
-          "spot_maker_fee": {
-            "title": "spot_maker_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Spot maker fee - uses default instrument fee rate if None",
-            "nullable": true
-          },
-          "spot_taker_fee": {
-            "title": "spot_taker_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Spot taker fee - uses default instrument fee rate if None",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/get_account
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/get_account:
+    post:
+      tags:
+        - Account
+      summary: private/get_account
+      description: >-
+        Returns account-level information for a given wallet address: the list
+        of its subaccount IDs, WebSocket rate limits (matching, non-matching,
+        perp, and option messages per second) and any per-endpoint overrides,
+        cancel-on-disconnect and RFQ-maker flags, the account creation
+        timestamp, and a fee_info block with fee discounts and per-instrument
+        maker/taker fee overrides expressed as decimals. Returns an
+        account-not-found error if the wallet has never been registered.
+      operationId: private_get_account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetAccountRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateGetAccountResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    GetAccountRequest:
+      type: object
+      required:
+        - wallet
+      properties:
+        wallet:
+          $ref: '#/components/schemas/Address'
+    PrivateGetAccountResponse:
+      type: object
+      required:
+        - cancel_on_disconnect
+        - fallback_subaccount_id
+        - fee_info
+        - is_rfq_maker
+        - per_endpoint_tps
+        - subaccount_ids
+        - wallet
+        - websocket_matching_tps
+        - websocket_non_matching_tps
+        - websocket_option_tps
+        - websocket_perp_tps
+        - whitelisted_recipients
+      properties:
+        cancel_on_disconnect:
+          type: boolean
+        creation_timestamp_sec:
+          type:
+            - integer
+            - 'null'
+          format: uint64
+          minimum: 0
+        fallback_subaccount_id:
+          description: >-
+            Subaccount that receives deposits whose requested destination is
+            unusable — unknown manager id, or the per-wallet subaccount cap
+            already reached. Allocated with the account, and always in the
+            fallback risk universe (id 0).
+          type: integer
+          format: uint64
+          minimum: 0
+        fee_info:
+          $ref: '#/components/schemas/AccountFeeInfo'
+        is_rfq_maker:
+          type: boolean
+        per_endpoint_tps:
+          type: object
+          additionalProperties:
+            type: integer
+            format: uint16
+            minimum: 0
+        referral_code:
+          type:
+            - string
+            - 'null'
+        subaccount_ids:
+          type: array
+          items:
+            type: integer
+            format: uint64
+            minimum: 0
+        wallet:
+          type: string
+        websocket_matching_tps:
+          type: integer
+          format: uint16
+          minimum: 0
+        websocket_non_matching_tps:
+          type: integer
+          format: uint16
+          minimum: 0
+        websocket_option_tps:
+          type: integer
+          format: uint16
+          minimum: 0
+        websocket_perp_tps:
+          type: integer
+          format: uint16
+          minimum: 0
+        whitelisted_recipients:
+          description: >-
+            Recipients that session keys may withdraw or transfer ERC-20s to.
+            The owner and `Admin`-scoped session keys bypass this list.
+          type: array
+          items:
+            type: string
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    Address:
+      description: 20-byte Ethereum address as a 0x-prefixed lowercase hex string.
+      type: string
+      maxLength: 42
+      minLength: 42
+      pattern: ^0x[0-9a-fA-F]{40}$
+    AccountFeeInfo:
+      type: object
+      required:
+        - base_fee_discount
+        - rfq_maker_discount
+        - rfq_taker_discount
+      properties:
+        base_fee_discount:
+          type: string
+        option_maker_fee:
+          type:
+            - string
+            - 'null'
+        option_taker_fee:
+          type:
+            - string
+            - 'null'
+        perp_maker_fee:
+          type:
+            - string
+            - 'null'
+        perp_taker_fee:
+          type:
+            - string
+            - 'null'
+        rfq_maker_discount:
+          type: string
+        rfq_taker_discount:
+          type: string
+        spot_maker_fee:
+          type:
+            - string
+            - 'null'
+        spot_taker_fee:
+          type:
+            - string
+            - 'null'
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [private/get_margin](https://docs.derive.xyz/api-reference/subaccounts/privateget_margin.md)
+- [private/get_withdraw_addresses](https://docs.derive.xyz/api-reference/onchain-actions/privateget_withdraw_addresses.md)
+- [private/get_subaccount](https://docs.derive.xyz/api-reference/subaccounts/privateget_subaccount.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

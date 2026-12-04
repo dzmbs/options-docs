@@ -1,46 +1,387 @@
----
-updatedAt: 2026-01-28T21:18:47.000Z
----
-
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
 # Session Keys
 
-A session key is simply an Ethereum wallet. Account owners can give other Ethereum wallets temporary access to their accounts via session keys. Any Ethereum wallet can be registered as a session key.
+> Delegated signing keys: create, edit, list, and their lifecycle.
 
-# Use-case
+A **session key** is a delegated EVM address (an EOA your client controls) that your wallet authorizes to sign [actions](https://docs.derive.xyz/authentication/action-signing.md) on its behalf. Instead of exposing your wallet's private key to a trading service, you mint a scoped, expiring key that can sign only the actions you permit, on only the subaccounts you allow.
 
-For large accounts, session keys are a useful way to give other users temporary access to:
+Every session key carries **two independent scope sets** on one record:
 
-1. Sign `private/` requests (note: always pass in the "derive wallet" of the account in to `X-LyraWallet` and not the session key).
-2. Due to the self-custodial nature of the API, the orderbook cannot force withdrawals, transfers or orders without an explicit user signature. Session Keys (and the account owner) can sign payloads for these sensitive requests (e.g. orders, withdrawals, deposits).
-3. Session Keys can only deposit and withdraw funds to the original account owner
-4. Session keys cannot be used to bridge funds
-5. When using the UX to on-board (see "UX Guides"), session keys are the only way to programmatically trade / manage your account.
-6. Session keys also allow IP Whitelisting - where users can force session keys to only be used from a list of IPs.
+* **Protocol scopes** — on-chain authority (trade, transfer, withdraw, …). Signed into each action and re-validated by the protocol.
+* **Off-chain scopes** — server-side capabilities (`account_info`, `block_trade`). Never signed; enforced by the server.
 
-For guides on managing session keys, refer to [Onboard via Interface](https://docs.derive.xyz/docs/onboard-via-interface) and [Onboard Manually](https://docs.derive.xyz/docs/onboard-manually) guides.
+See [Access scopes](https://docs.derive.xyz/authentication/access-scopes.md) for the full scope catalog and per-route gating.
 
-<br />
+## How session keys are used
 
-Please refer to our clients for working code:
+![Diagram showing the two distinct ways a session key signs. First, signed actions: the key produces EIP-712 typed-data signatures over an Action struct for state-changing operations such as trading, RFQs, withdrawals, and transfers, and the protocol re-validates the key's protocol scopes against each action. Second, login headers: the key produces EIP-191 signatures over the login payload to authenticate HTTP and WebSocket sessions, and the server enforces the key's off-chain scopes, IP whitelist, and expiry. The wallet delegates authority to the session key, which then performs both signing roles on the wallet's behalf without ever exposing the wallet's own private key.](https://mintcdn.com/derive-a0490cef/BhszcT-bQHpTuFnc/authentication/session-key-uses-light.png?fit=max\&auto=format\&n=BhszcT-bQHpTuFnc\&q=85\&s=81ceb60d4eb34cce8ee8b76452d16f14)
 
-* Python: <https://github.com/8ball030/derive_client>
-* Rust: [https://github.com/derivexyz/cockpit](https://github.com/derivexyz/cockpit/tree/master/lyra-client)
+## Delegated attenuation
 
-<br />
+The key you create can never exceed the authority of the key that signs the creation action. A child key's **scopes, expiry, and subaccounts must each be a subset of its parent's**. A key without `admin` cannot mint an `admin` child; a key expiring next week cannot mint a child expiring next month. The protocol enforces this when the create action is applied.
 
-# Scopes
+The signing parent must itself hold the `set_session_key` protocol scope.
 
-When registering a scoped session key, you have the ability to specify a scope for what that session key can access. For now there are three different scopes for session keys.
+Off-chain scopes are not part of the signed action. The key that calls `private/set_session_key` can grant only the off-chain scopes it holds, or any of them if it is the owner or has `admin`. Otherwise the call fails with `unauthorized_key_scope` (14031).
 
-1. Admin
-   1. This scope gives all permissions to all endpoints. Including trading, depositing/withdrawing, signing orders, and any other API on the system. This scope is applied by default to all session keys that are registered via raw transaction in either the public `register_session_key` endpoint, or the private `register_scoped_session_key` endpoint.
-2. Account
-   1. This scope can set non-order attributes at an account level. For example, this API can toggle `set_cancel_on_disconnect`, cancel orders, send RFQs, or edit session key attributes.
-   2. This scope is not able to deposit, withdraw, trade, or call any other endpoint that requires a `signature` parameter.
-   3. This scope includes all permissions from `read_only`.
-3. Read only
-   1. This scope is responsible for viewing orders, account info, or any other kind of private history. This scope can not edit any attributes of an account, or create any orders.
+## Create a session key
 
-Each private endpoint is required to inform you of the minimum required scope. For example, If an API requires `account` scope. You can call it with your `admin` or `account` level session keys.
+1. API -> call `private/set_session_key` with the owner or any session key with stronger scopes.
+2. Onchain -> see [Smart Contract & Multi-sig Accounts](https://docs.derive.xyz/authentication/contract-owned-accounts.md).
+
+```typescript TypeScript (SDK) theme={null}
+import {
+  DeriveClient,
+  ProtocolScopeCode,
+  OffchainScope,
+} from '@derivexyz/derive-ts';
+import { Wallet } from 'ethers';
+
+const client = new DeriveClient({
+  network: 'mainnet',
+  wallet: process.env.PRIVATE_KEY!,
+});
+await client.connect();
+await client.login();
+
+// A fresh keypair for the delegated key; persist its private key for the bot.
+const sessionWallet = Wallet.createRandom();
+
+// The SDK builds and EIP-712-signs the create action for you (nonce, signature,
+// signature_expiry_sec, module) using the client's signer.
+const created = await client.sessionKeys.set({
+  publicSessionKey: sessionWallet,
+  expirySec: 1793491200,
+  protocolScopes: [
+    ProtocolScopeCode.TradeOrderbookAll,
+    ProtocolScopeCode.TransferExistingSubaccount,
+  ],
+  offchainScopes: [OffchainScope.AccountInfo],
+  subaccountIds: [9],
+  label: 'market-maker-1',
+});
+
+console.log(created.public_session_key, created.subaccount_ids);
+await client.close();
+
+```
+
+```python Python (SDK) theme={null}
+import asyncio
+
+from eth_account import Account
+
+from derive_py import WebSocketClient
+from derive_py.data_types import OffchainScope, ProtocolScope
+
+
+async def main():
+    client = WebSocketClient.from_env()
+    await client.connect()
+
+    # A fresh keypair for the delegated key; persist its private key for the bot.
+    session_wallet = Account.create()
+
+    # The SDK builds and EIP-712-signs the create action for you (nonce,
+    # signature, signature_expiry_sec, module) using the client's signer.
+    created = await client.account.set_session_key(
+        public_session_key=session_wallet.address,
+        expiry_sec=1793491200,
+        protocol_scopes=[
+            ProtocolScope.TRADE_ORDERBOOK_ALL,
+            ProtocolScope.TRANSFER_EXISTING_SUBACCOUNT,
+        ],
+        offchain_scopes=[OffchainScope.ACCOUNT_INFO],
+        subaccount_ids=[9],
+        label="market-maker-1",
+    )
+    print(created.public_session_key, created.subaccount_ids)
+
+    await client.disconnect()
+
+
+asyncio.run(main())
+```
+
+```rust Rust (SDK) theme={null}
+use alloy::signers::local::PrivateKeySigner;
+use derive_rs::{
+    Environment, WsClient,
+    actions::session_key::{OffChainScope, ProtocolScope, SetSessionKeyArgs},
+};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = WsClient::new(
+        Environment::Mainnet,
+        Some(std::env::var("DERIVE_PRIVATE_KEY")?),
+        Some(std::env::var("DERIVE_WALLET")?),
+        Some(9),
+    )
+    .await?;
+    client.login().await?;
+
+    // A fresh keypair for the delegated key; persist its private key for the bot.
+    let session_signer = PrivateKeySigner::random();
+
+    // The SDK builds and EIP-712-signs the create action for you (nonce,
+    // signature, signature_expiry_sec, module) using the client's signer.
+    let args = SetSessionKeyArgs::builder()
+        .public_session_key(session_signer.address().to_string())
+        .expiry_second(1793491200)
+        .protocol_scopes(vec![
+            ProtocolScope::TradeOrderbookAll,
+            ProtocolScope::TransferExistingSubaccount,
+        ])
+        .off_chain_scopes(vec![OffChainScope::AccountInfo])
+        .subaccount_ids(vec![9])
+        .label("market-maker-1".to_string())
+        .build();
+
+    let created = client.session_keys().create(args).await?;
+    println!("{} {:?}", created.public_session_key, created.subaccount_ids);
+    Ok(())
+}
+```
+
+```bash cURL theme={null}
+# Signed action: build nonce/signature/signature_expiry_sec per /authentication/action-signing.
+# X-Derive* headers authenticate the HTTP session (see /json-rpc).
+curl -X POST https://api.derive.xyz/v3/private/set_session_key \
+  -H "Content-Type: application/json" \
+  -H "X-DeriveWallet: $WALLET_ADDRESS" \
+  -H "X-DeriveTimestamp: $TS" \
+  -H "X-DeriveSignature: $SIG" \
+  -d '{
+    "wallet": "0x1234...abcd",
+    "public_session_key": "0x9f00...beef",
+    "expiry_sec": 1793491200,
+    "subaccount_ids": [9],
+    "protocol_scopes": ["trade:orderbook:all", "transfer:existing_subaccount"],
+    "offchain_scopes": ["account_info"],
+    "label": "market-maker-1",
+    "ip_whitelist": [],
+    "nonce": "1710000000000123000",
+    "signer": "0x1234...abcd",
+    "signature": "0xabcd...1b",
+    "signature_expiry_sec": 1710000600,
+    "module": "0x0000000000000000000000000000000000000000"
+  }'
+```
+
+```json Request theme={null}
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "private/set_session_key",
+  "params": {
+    "wallet": "0x1234...abcd",
+    "public_session_key": "0x9f00...beef",
+    "expiry_sec": 1793491200,
+    "subaccount_ids": [9],
+    "protocol_scopes": ["trade:orderbook:all", "transfer:existing_subaccount"],
+    "offchain_scopes": ["account_info"],
+    "label": "market-maker-1",
+    "ip_whitelist": [],
+    "nonce": "1710000000000123000",
+    "signer": "0x1234...abcd",
+    "signature": "0xabcd...1b",
+    "signature_expiry_sec": 1710000600,
+    "module": "0x0000000000000000000000000000000000000000"
+  }
+}
+```
+
+```json Response theme={null}
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "public_session_key": "0x9f00...beef",
+    "protocol_scopes": ["trade:orderbook:all", "transfer:existing_subaccount"],
+    "offchain_scopes": ["account_info"],
+    "label": "market-maker-1",
+    "ip_whitelist": [],
+    "expiry_sec": 1793491200,
+    "subaccount_ids": [9]
+  }
+}
+```
+
+## IP whitelist
+
+If a key's whitelist is non-empty, [login](https://docs.derive.xyz/authentication/session-login.md) from any other IP is rejected. An empty whitelist imposes no IP restriction.
+
+The whitelist also applies to [block-trade](https://docs.derive.xyz/trading/rfq.md#block-trades) sides that the key signs: whoever submits the block must do so from an IP on the whitelist. For a [block proposal](https://docs.derive.xyz/trading/rfq.md#block-proposals), the maker must send the proposal from an IP on its key's whitelist, and the taker must accept from an IP on its key's whitelist.
+
+Adding or removing IP Whitelists requires the owner or an admin-scoped key.
+
+## Editing a session key
+
+* Protocol Scopes: call the same `private/set_session_key` endpoint or onchain `Set Session Key` (see [Smart Contract & Multi-sig Accounts](https://docs.derive.xyz/authentication/contract-owned-accounts.md)) action again for the session key you want to modify.
+* Offchain Scopes and metadata: call `private/edit_session_key` to update the label, IP whitelist, or off-chain scopes. This does not require a signed action. **IP whitelist or off-chain scopes** requires protocol `admin` scope or the owner.
+
+```typescript TypeScript (SDK) theme={null}
+import { DeriveClient } from '@derivexyz/derive-ts';
+
+const client = new DeriveClient({
+  network: 'mainnet',
+  wallet: process.env.PRIVATE_KEY!,
+});
+await client.connect();
+await client.login();
+
+// Off-chain patch: omitted fields are left unchanged. Editing ip_whitelist or
+// offchain_scopes requires the owner or an admin-scoped key.
+const updated = await client.sessionKeys.edit({
+  publicSessionKey: '0x9f00...beef',
+  label: 'market-maker-primary',
+  ipWhitelist: ['203.0.113.7'],
+});
+
+console.log(updated.label, updated.ip_whitelist);
+await client.close();
+
+```
+
+```python Python (SDK) theme={null}
+import asyncio
+
+from derive_py import WebSocketClient
+
+
+async def main():
+    client = WebSocketClient.from_env()
+    await client.connect()
+
+    # Off-chain patch: omitted fields are left unchanged. Editing ip_whitelist or
+    # offchain_scopes requires the owner or an admin-scoped key.
+    updated = await client.account.edit_session_key(
+        public_session_key="0x9f00...beef",
+        label="market-maker-primary",
+        ip_whitelist=["203.0.113.7"],
+    )
+    print(updated.label, updated.ip_whitelist)
+
+    await client.disconnect()
+
+
+asyncio.run(main())
+```
+
+```rust Rust (SDK) theme={null}
+use derive_rs::{Environment, WsClient, models::EditSessionKeyRequest};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = WsClient::new(
+        Environment::Mainnet,
+        Some(std::env::var("DERIVE_PRIVATE_KEY")?),
+        Some(std::env::var("DERIVE_WALLET")?),
+        Some(9),
+    )
+    .await?;
+    client.login().await?;
+
+    // Off-chain patch, no signing: omitted fields are left unchanged. Editing
+    // ip_whitelist or offchain_scopes requires the owner or an admin-scoped key.
+    let params = EditSessionKeyRequest::builder()
+        .wallet(std::env::var("DERIVE_WALLET")?)
+        .public_session_key("0x9f00...beef")
+        .label("market-maker-primary".to_string())
+        .ip_whitelist(vec!["203.0.113.7".to_string()])
+        .try_into()?;
+
+    let updated = client.rpc().session_keys().edit_session_key(params).await?;
+    println!("{:?} {:?}", updated.label, updated.ip_whitelist);
+    Ok(())
+}
+```
+
+```bash cURL theme={null}
+# Off-chain patch (no signed action); X-Derive* headers: session auth (see /json-rpc).
+curl -X POST https://api.derive.xyz/v3/private/edit_session_key \
+  -H "Content-Type: application/json" \
+  -H "X-DeriveWallet: $WALLET_ADDRESS" \
+  -H "X-DeriveTimestamp: $TS" \
+  -H "X-DeriveSignature: $SIG" \
+  -d '{
+    "wallet": "0x1234...abcd",
+    "public_session_key": "0x9f00...beef",
+    "label": "market-maker-primary",
+    "ip_whitelist": ["203.0.113.7"]
+  }'
+```
+
+```json Request theme={null}
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "private/edit_session_key",
+  "params": {
+    "wallet": "0x1234...abcd",
+    "public_session_key": "0x9f00...beef",
+    "label": "market-maker-primary",
+    "ip_whitelist": ["203.0.113.7"]
+  }
+}
+```
+
+## Lifecycle at a glance
+
+**1. Create**
+
+Wallet (or a parent key with `set_session_key` scope) signs a create
+action granting a subset of its own scopes, expiry, and subaccounts.
+
+Can be done both through API via `private/set_session_key` or on-chain
+via the `Set Session Key` action (see [Smart Contract & Multi-sig Accounts](https://docs.derive.xyz/authentication/contract-owned-accounts.md)).
+
+**2. Authenticate**
+
+The session key logs in via EIP-191 [session
+login](https://docs.derive.xyz/authentication/session-login.md); its IP whitelist and expiry are
+enforced at this step.
+
+**3. Sign actions**
+
+The key EIP-712-signs each action; the protocol re-checks that the key's
+scopes cover the action (see [Action
+signing](https://docs.derive.xyz/authentication/action-signing.md)).
+
+**4. Edit metadata**
+
+Adjust label, IP whitelist, or off-chain scopes with `edit_session_key`.
+Protocol scopes require a fresh `set_session_key`.
+
+**5. Expire**
+
+The key stops working once `expiry_sec` passes. You can "revoke" session keys by bringing the expiry closer to now.
+However, there is a minimum cooldown of 5-15min.
+
+## Related
+
+> [card] [Access scopes](https://docs.derive.xyz/authentication/access-scopes.md)
+>
+> The full protocol and off-chain scope catalog and per-route gating.
+
+> [card] [Action signing](https://docs.derive.xyz/authentication/action-signing.md)
+>
+> How the create action (and every trading action) is signed with EIP-712.
+
+> [card] [Smart Contract & Multi-sig Accounts](https://docs.derive.xyz/authentication/contract-owned-accounts.md)
+>
+> Authorize a session key from L1 when the account owner is a contract or multi-sig.
+
+
+## Related topics
+
+- [Migration skill for your coding agent](https://docs.derive.xyz/migrating/breaking-changes.md)
+- [private/session_keys](https://docs.derive.xyz/api-reference/session-keys/privatesession_keys.md)
+- [private/edit_session_key](https://docs.derive.xyz/api-reference/session-keys/privateedit_session_key.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

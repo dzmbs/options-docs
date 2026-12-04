@@ -1,434 +1,409 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/transfer_positions
 
-# Transfer Positions
+> Atomically transfers one or more derivative positions between a maker and a taker subaccount using matched, signed transfer quotes. Each side supplies its subaccount, signer, nonce, signature, expiry, max fee, direction, and priced legs (instrument, amount, price); the two quotes must mirror each other. Requires a session key with transfer permission and returns the resulting operation details.
 
-Transfers multiple positions from one subaccount to another, owned by the same wallet.<br /><br />The transfer is executed as a an RFQ. A mock RFQ is first created from the taker parameters, followed by a maker quote and a taker execute.<br />The leg amounts, prices and instrument name must be the same in both param payloads.<br />Fee is not charged and a zero `max_fee` must be signed.<br />Every leg in the transfer must be a position reduction for either maker or taker (or both).<br /><br />History: for position transfer history, use the `private/get_trade_history` RPC (not `private/get_erc20_transfer_history`).
-Required minimum session key permission level is `admin`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/transfer_positions": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Transfer Positions",
-        "description": "Transfers multiple positions from one subaccount to another, owned by the same wallet.<br /><br />The transfer is executed as a an RFQ. A mock RFQ is first created from the taker parameters, followed by a maker quote and a taker execute.<br />The leg amounts, prices and instrument name must be the same in both param payloads.<br />Fee is not charged and a zero `max_fee` must be signed.<br />Every leg in the transfer must be a position reduction for either maker or taker (or both).<br /><br />History: for position transfer history, use the `private/get_trade_history` RPC (not `private/get_erc20_transfer_history`).\nRequired minimum session key permission level is `admin`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateTransferPositionsResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateTransferPositionsParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "LegPricedSchema": {
-        "required": [
-          "amount",
-          "direction",
-          "instrument_name",
-          "price"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount in units of the base"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Leg direction"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "price": {
-            "title": "price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Leg price"
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuoteResultSchema": {
-        "required": [
-          "cancel_reason",
-          "creation_timestamp",
-          "direction",
-          "extra_fee",
-          "fee",
-          "fill_pct",
-          "is_transfer",
-          "label",
-          "last_update_timestamp",
-          "legs",
-          "legs_hash",
-          "liquidity_role",
-          "max_fee",
-          "mmp",
-          "nonce",
-          "quote_id",
-          "rfq_id",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "status",
-          "subaccount_id",
-          "tx_hash",
-          "tx_status"
-        ],
-        "type": "object",
-        "properties": {
-          "cancel_reason": {
-            "title": "cancel_reason",
-            "type": "string",
-            "enum": [
-              "",
-              "user_request",
-              "insufficient_margin",
-              "signed_max_fee_too_low",
-              "mmp_trigger",
-              "cancel_on_disconnect",
-              "session_key_deregistered",
-              "subaccount_withdrawn",
-              "rfq_no_longer_open",
-              "compliance"
-            ],
-            "description": "Cancel reason, if any"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Creation timestamp in ms since Unix epoch"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Quote direction"
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Extra fee in USDC added by the referring client (included in quote fee)"
-          },
-          "fee": {
-            "title": "fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Fee paid for this quote (if executed)"
-          },
-          "fill_pct": {
-            "title": "fill_pct",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percentage of the RFQ that this quote would fill, from 0 to 1."
-          },
-          "is_transfer": {
-            "title": "is_transfer",
-            "type": "boolean",
-            "description": "Whether the order was generated through `private/transfer_position`"
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "description": "User-defined label, if any"
-          },
-          "last_update_timestamp": {
-            "title": "last_update_timestamp",
-            "type": "integer",
-            "description": "Last update timestamp in ms since Unix epoch"
-          },
-          "legs": {
-            "title": "legs",
-            "type": "array",
-            "description": "Quote legs",
-            "items": {
-              "$ref": "#/components/schemas/LegPricedSchema"
-            }
-          },
-          "legs_hash": {
-            "title": "legs_hash",
-            "type": "string",
-            "description": "Hash of the legs of the best quote to be signed by the taker."
-          },
-          "liquidity_role": {
-            "title": "liquidity_role",
-            "type": "string",
-            "enum": [
-              "maker",
-              "taker"
-            ],
-            "description": "Liquidity role"
-          },
-          "max_fee": {
-            "title": "max_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Signed max fee"
-          },
-          "mmp": {
-            "title": "mmp",
-            "type": "boolean",
-            "description": "Whether the quote is tagged for market maker protections (default false)"
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Nonce"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "Quote ID"
-          },
-          "rfq_id": {
-            "title": "rfq_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "RFQ ID"
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the quote"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Unix timestamp in seconds"
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Owner wallet address or registered session key that signed the quote"
-          },
-          "status": {
-            "title": "status",
-            "type": "string",
-            "enum": [
-              "open",
-              "filled",
-              "cancelled",
-              "expired"
-            ],
-            "description": "Status"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "tx_hash": {
-            "title": "tx_hash",
-            "type": "string",
-            "default": null,
-            "description": "Blockchain transaction hash (only for executed quotes)",
-            "nullable": true
-          },
-          "tx_status": {
-            "title": "tx_status",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "requested",
-              "pending",
-              "settled",
-              "reverted",
-              "ignored",
-              "timed_out"
-            ],
-            "description": "Blockchain transaction status (only for executed quotes)",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateTransferPositionsParamsSchema": {
-        "required": [
-          "maker_params",
-          "taker_params",
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "maker_params": {
-            "$ref": "#/components/schemas/SignedQuoteParamsSchema"
-          },
-          "taker_params": {
-            "$ref": "#/components/schemas/SignedQuoteParamsSchema"
-          },
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Public key (wallet) of the account"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SignedQuoteParamsSchema": {
-        "required": [
-          "direction",
-          "legs",
-          "max_fee",
-          "nonce",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Quote direction, `buy` means trading each leg at its direction, `sell` means trading each leg in the opposite direction."
-          },
-          "legs": {
-            "title": "legs",
-            "type": "array",
-            "description": "Quote legs",
-            "items": {
-              "$ref": "#/components/schemas/LegPricedSchema"
-            }
-          },
-          "max_fee": {
-            "title": "max_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Max fee ($ for the full trade). Request will be rejected if the supplied max fee is below the estimated fee for this trade."
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Unique nonce defined as a concatenated `UTC timestamp in ms` and `random number up to 6 digits` (e.g. 1695836058725001, where 001 is the random number)"
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the quote"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Unix timestamp in seconds. Expiry MUST be at least 310 seconds from now. Once time till signature expiry reaches 300 seconds, the quote will be considered expired. This buffer is meant to ensure the trade can settle on chain in case of a blockchain congestion."
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Owner wallet address or registered session key that signed the quote"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateTransferPositionsResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateTransferPositionsResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateTransferPositionsResultSchema": {
-        "required": [
-          "maker_quote",
-          "taker_quote"
-        ],
-        "type": "object",
-        "properties": {
-          "maker_quote": {
-            "$ref": "#/components/schemas/QuoteResultSchema"
-          },
-          "taker_quote": {
-            "$ref": "#/components/schemas/QuoteResultSchema"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/transfer_positions
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/transfer_positions:
+    post:
+      tags:
+        - Transfers & Withdrawals
+      summary: private/transfer_positions
+      description: >-
+        Atomically transfers one or more derivative positions between a maker
+        and a taker subaccount using matched, signed transfer quotes. Each side
+        supplies its subaccount, signer, nonce, signature, expiry, max fee,
+        direction, and priced legs (instrument, amount, price); the two quotes
+        must mirror each other. Requires a session key with transfer permission
+        and returns the resulting operation details.
+      operationId: private_transfer_positions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferPositionsRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferPositionsResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    TransferPositionsRequest:
+      description: Params for `private/transfer_positions`.
+      type: object
+      required:
+        - maker_params
+        - taker_params
+        - wallet
+      properties:
+        maker_params:
+          $ref: '#/components/schemas/SignedTransferQuoteRequest'
+        taker_params:
+          $ref: '#/components/schemas/SignedTransferQuoteRequest'
+        wallet:
+          $ref: '#/components/schemas/Address'
+    TransferPositionsResponse:
+      description: >-
+        Result for `private/transfer_positions`. Carries the synthesized maker
+        and taker quote payloads so clients see a response shape parallel to
+        `private/execute_quote`.
+      type: object
+      required:
+        - maker_quote
+        - taker_quote
+      properties:
+        maker_quote:
+          $ref: '#/components/schemas/Quote'
+        taker_quote:
+          $ref: '#/components/schemas/Quote'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    SignedTransferQuoteRequest:
+      description: >-
+        Action info that needs to be signed by quoter or RFQ executor for a
+        transfer. The quoter signs the legs hash + max fee; the executor signs
+        the same legs hash + their own max fee.
+      type: object
+      required:
+        - direction
+        - legs
+        - max_fee
+        - nonce
+        - signature
+        - signature_expiry_sec
+        - signer
+        - subaccount_id
+      properties:
+        direction:
+          $ref: '#/components/schemas/Direction'
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PricedLegParamsAndResponse'
+        max_fee:
+          description: >-
+            Maximum fee the signer authorises, in USD, as a decimal string (e.g.
+            `"1.5"`) or a JSON number.
+          type: string
+          format: decimal
+        nonce:
+          type: string
+        signature:
+          type: string
+        signature_expiry_sec:
+          type: integer
+          format: int64
+        signer:
+          $ref: '#/components/schemas/Address'
+        subaccount_id:
+          type: integer
+          format: int64
+    Address:
+      description: 20-byte Ethereum address as a 0x-prefixed lowercase hex string.
+      type: string
+      maxLength: 42
+      minLength: 42
+      pattern: ^0x[0-9a-fA-F]{40}$
+    Quote:
+      type: object
+      required:
+        - cancel_reason
+        - creation_timestamp
+        - direction
+        - extra_fee
+        - fee
+        - fill_pct
+        - is_transfer
+        - label
+        - last_update_timestamp
+        - legs
+        - legs_hash
+        - liquidity_role
+        - max_fee
+        - mmp
+        - nonce
+        - quote_id
+        - rfq_id
+        - signature_expiry_sec
+        - status
+        - subaccount_id
+      properties:
+        batch_status:
+          description: Settlement batch status (only for executed quotes).
+          anyOf:
+            - $ref: '#/components/schemas/BatchStatus'
+            - type: 'null'
+        cancel_reason:
+          $ref: '#/components/schemas/RFQCancelReason'
+        creation_timestamp:
+          type: integer
+          format: int64
+        direction:
+          $ref: '#/components/schemas/Direction'
+        extra_fee:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        fee:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        fill_pct:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        is_transfer:
+          type: boolean
+        label:
+          type: string
+        last_update_timestamp:
+          type: integer
+          format: int64
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PricedLegParamsAndResponse'
+        legs_hash:
+          type: string
+        liquidity_role:
+          $ref: '#/components/schemas/LiquidityRole'
+        max_fee:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        mmp:
+          type: boolean
+        nonce:
+          type: string
+        quote_id:
+          description: UUID v4 string
+          type: string
+          format: uuid
+        rfq_id:
+          description: UUID v4 string
+          type: string
+          format: uuid
+        signature_expiry_sec:
+          type: integer
+          format: int64
+        status:
+          $ref: '#/components/schemas/RFQStatus'
+        subaccount_id:
+          type: integer
+          format: int64
+        tx_hash:
+          description: Blockchain transaction hash (only for executed quotes).
+          type:
+            - string
+            - 'null'
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    PricedLegParamsAndResponse:
+      type: object
+      required:
+        - amount
+        - direction
+        - instrument_name
+        - price
+      properties:
+        amount:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        direction:
+          $ref: '#/components/schemas/Direction'
+        instrument_name:
+          type: string
+        price:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+    BatchStatus:
+      description: >-
+        Batch lifecycle status — the single source of lifecycle truth for every
+        operation in the batch (individual ops carry no status of their own).
+        Each stage has a healthy variant and a corresponding `...Error` variant
+        meaning that stage failed. Serialized as the variant name (string) in
+        API responses.
+      type: string
+      enum:
+        - Batching
+        - Executing
+        - Da
+        - Proving
+        - Settling
+        - Settled
+        - BatchingError
+        - ExecutingError
+        - DaError
+        - ProvingError
+        - SettlingError
+        - SettledError
+    RFQCancelReason:
+      type: string
+      enum:
+        - ''
+        - user_request
+        - insufficient_margin
+        - signed_max_fee_too_low
+        - mmp_trigger
+        - cancel_on_disconnect
+        - session_key_deregistered
+        - subaccount_withdrawn
+        - rfq_no_longer_open
+        - compliance
+        - validation_failed
+    LiquidityRole:
+      type: string
+      enum:
+        - maker
+        - taker
+    RFQStatus:
+      type: string
+      enum:
+        - open
+        - filled
+        - cancelled
+        - expired
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [private/transfer_positions_debug](https://docs.derive.xyz/api-reference/transfers-&-withdrawals/privatetransfer_positions_debug.md)
+- [Transfers & Withdrawals](https://docs.derive.xyz/trading/transfers-withdrawals.md)
+- [Migration skill for your coding agent](https://docs.derive.xyz/migrating/breaking-changes.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

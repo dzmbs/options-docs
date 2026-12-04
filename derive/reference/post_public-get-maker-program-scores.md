@@ -1,269 +1,221 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_maker_program_scores
 
-# Get Maker Program Scores
+> Returns the wallet-level score breakdown for one maker-program epoch, including square-rooted coverage and quality components, traded-volume multiplier, holder boost, volume, and epoch totals.
 
-Get scores breakdown by maker program.
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/public/get_maker_program_scores": {
-      "post": {
-        "tags": [
-          "Public"
-        ],
-        "summary": "Get Maker Program Scores",
-        "description": "Get scores breakdown by maker program.",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicGetMakerProgramScoresResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicGetMakerProgramScoresParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PublicGetMakerProgramScoresParamsSchema": {
-        "required": [
-          "epoch_start_timestamp",
-          "program_name"
-        ],
-        "type": "object",
-        "properties": {
-          "epoch_start_timestamp": {
-            "title": "epoch_start_timestamp",
-            "type": "integer",
-            "description": "Start timestamp of the program epoch"
-          },
-          "program_name": {
-            "title": "program_name",
-            "type": "string",
-            "description": "Program name"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetMakerProgramScoresResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PublicGetMakerProgramScoresResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetMakerProgramScoresResultSchema": {
-        "required": [
-          "program",
-          "scores",
-          "total_score",
-          "total_volume"
-        ],
-        "type": "object",
-        "properties": {
-          "program": {
-            "$ref": "#/components/schemas/ProgramResponseSchema"
-          },
-          "scores": {
-            "title": "scores",
-            "type": "array",
-            "description": "Scores breakdown of the program by market maker",
-            "items": {
-              "$ref": "#/components/schemas/ScoreBreakdownSchema"
-            }
-          },
-          "total_score": {
-            "title": "total_score",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total score across all market makers for the epoch"
-          },
-          "total_volume": {
-            "title": "total_volume",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total volume across all market makers for the epoch"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProgramResponseSchema": {
-        "required": [
-          "asset_types",
-          "currencies",
-          "end_timestamp",
-          "min_notional",
-          "name",
-          "rewards",
-          "start_timestamp"
-        ],
-        "type": "object",
-        "properties": {
-          "asset_types": {
-            "title": "asset_types",
-            "type": "array",
-            "description": "List of asset types covered by the program",
-            "items": {
-              "title": "asset_types",
-              "type": "string"
-            }
-          },
-          "currencies": {
-            "title": "currencies",
-            "type": "array",
-            "description": "List of currencies covered by the program",
-            "items": {
-              "title": "currencies",
-              "type": "string"
-            }
-          },
-          "end_timestamp": {
-            "title": "end_timestamp",
-            "type": "integer",
-            "description": "End timestamp of the epoch"
-          },
-          "min_notional": {
-            "title": "min_notional",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum dollar notional to quote for eligibility"
-          },
-          "name": {
-            "title": "name",
-            "type": "string",
-            "description": "Name of the program"
-          },
-          "rewards": {
-            "title": "rewards",
-            "type": "object",
-            "description": "Rewards for the program as a token -> total reward amount mapping",
-            "additionalProperties": {
-              "title": "rewards",
-              "type": "string",
-              "format": "decimal"
-            }
-          },
-          "start_timestamp": {
-            "title": "start_timestamp",
-            "type": "integer",
-            "description": "Start timestamp of the epoch"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ScoreBreakdownSchema": {
-        "required": [
-          "coverage_score",
-          "holder_boost",
-          "quality_score",
-          "total_score",
-          "volume",
-          "volume_multiplier",
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "coverage_score": {
-            "title": "coverage_score",
-            "type": "string",
-            "format": "decimal",
-            "description": "Coverag component of the score of the account for this program"
-          },
-          "holder_boost": {
-            "title": "holder_boost",
-            "type": "string",
-            "format": "decimal",
-            "description": "A custom account multiplier for the score due to holding tokens"
-          },
-          "quality_score": {
-            "title": "quality_score",
-            "type": "string",
-            "format": "decimal",
-            "description": "Quality component of the score of the account for this program"
-          },
-          "total_score": {
-            "title": "total_score",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total score of the account for this program"
-          },
-          "volume": {
-            "title": "volume",
-            "type": "string",
-            "format": "decimal",
-            "description": "Volume traded by the account for this epoch"
-          },
-          "volume_multiplier": {
-            "title": "volume_multiplier",
-            "type": "string",
-            "format": "decimal",
-            "description": "Multiplier for the volume traded by the account"
-          },
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Wallet address of the account"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /public/get_maker_program_scores
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_maker_program_scores:
+    post:
+      tags:
+        - Maker Scoring
+      summary: public/get_maker_program_scores
+      description: >-
+        Returns the wallet-level score breakdown for one maker-program epoch,
+        including square-rooted coverage and quality components, traded-volume
+        multiplier, holder boost, volume, and epoch totals.
+      operationId: public_get_maker_program_scores
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetMakerProgramScoresParams'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetMakerProgramScoresResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetMakerProgramScoresParams:
+      type: object
+      required:
+        - epoch_start_timestamp
+        - program_name
+      properties:
+        epoch_start_timestamp:
+          type: integer
+          format: int64
+        program_name:
+          type: string
+    GetMakerProgramScoresResponse:
+      type: object
+      required:
+        - program
+        - scores
+        - total_score
+        - total_volume
+      properties:
+        program:
+          $ref: '#/components/schemas/ProgramResponse'
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoreBreakdown'
+        total_score:
+          type: string
+        total_volume:
+          type: string
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    ProgramResponse:
+      type: object
+      required:
+        - asset_types
+        - currencies
+        - end_timestamp
+        - min_notional
+        - name
+        - rewards
+        - start_timestamp
+      properties:
+        asset_types:
+          type: array
+          items:
+            type: string
+        currencies:
+          type: array
+          items:
+            type: string
+        end_timestamp:
+          type: integer
+          format: int64
+        min_notional:
+          type: string
+        name:
+          type: string
+        rewards:
+          type: object
+          additionalProperties:
+            type: string
+        start_timestamp:
+          type: integer
+          format: int64
+    ScoreBreakdown:
+      type: object
+      required:
+        - coverage_score
+        - holder_boost
+        - quality_score
+        - total_score
+        - volume
+        - volume_multiplier
+        - wallet
+      properties:
+        coverage_score:
+          type: string
+        holder_boost:
+          type: string
+        quality_score:
+          type: string
+        total_score:
+          type: string
+        volume:
+          type: string
+        volume_multiplier:
+          type: string
+        wallet:
+          type: string
+
+````
+
+## Related topics
+
+- [public/get_maker_programs](https://docs.derive.xyz/api-reference/maker-scoring/publicget_maker_programs.md)
+- [public/get_instrument](https://docs.derive.xyz/api-reference/market-data/publicget_instrument.md)
+- [Rate Limits for Integrators and Market Makers](https://docs.derive.xyz/integrators/trading/rate-limits.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

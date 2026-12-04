@@ -1,425 +1,415 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/send_rfq
 
-# Send Rfq
+> Taker-side call that opens a new RFQ for a multi-leg structure on a subaccount, inviting makers to quote it. You supply the legs (instrument, amount, and direction per leg) plus optional min/max total cost limits that filter only the best quote, a partial-fill step, a label, and a list of specific counterparties to restrict who can see it. Returns the created RFQ including its assigned id and validity window. Requires trade scope for every instrument in the legs.
 
-Requests two-sided quotes from participating market makers.
-Required minimum session key permission level is `account`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/send_rfq": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Send Rfq",
-        "description": "Requests two-sided quotes from participating market makers.\nRequired minimum session key permission level is `account`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateSendRfqResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateSendRfqParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "LegUnpricedSchema": {
-        "required": [
-          "amount",
-          "direction",
-          "instrument_name"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount in units of the base"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Leg direction"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateSendRfqParamsSchema": {
-        "required": [
-          "legs",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "client": {
-            "title": "client",
-            "type": "string",
-            "default": "",
-            "description": "Optional client that sent RFQ"
-          },
-          "counterparties": {
-            "title": "counterparties",
-            "type": "array",
-            "default": null,
-            "description": "Optional list of market maker account addresses to request quotes from. If not supplied, all market makers who are approved as RFQ makers will be notified.",
-            "items": {
-              "title": "counterparties",
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": "0",
-            "description": "Extra fee in USDC added to the total final fee paid by user and directly sent to client / builder (must be between 0.000001 and 1000 USDC). The `referral_code` field must also be filled out. See Builder Fee page in docs for more info."
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "default": "",
-            "description": "Optional user-defined label for the RFQ"
-          },
-          "legs": {
-            "title": "legs",
-            "type": "array",
-            "description": "RFQ legs",
-            "items": {
-              "$ref": "#/components/schemas/LegUnpricedSchema"
-            }
-          },
-          "max_total_cost": {
-            "title": "max_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "An optional max total cost for the RFQ. Only used when the RFQ sender executes as buyer. Polling endpoints and channels will ignore quotes where the total cost across all legs is above this value. Positive values mean the RFQ sender expects to pay $, negative mean the RFQ sender expects to receive $.This field is not disclosed to the market makers.",
-            "nullable": true
-          },
-          "min_total_cost": {
-            "title": "min_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "An optional min total cost for the RFQ. Only used when the RFQ sender executes as seller. Polling endpoints and channels will ignore quotes where the total cost across all legs is below this value. Positive values mean the RFQ sender expects to receive $, negative mean the RFQ sender expects to pay $.This field is not disclosed to the market makers.",
-            "nullable": true
-          },
-          "partial_fill_step": {
-            "title": "partial_fill_step",
-            "type": "string",
-            "format": "decimal",
-            "default": "1",
-            "description": "Optional step size for partial fills. If not supplied, the RFQ will not support partial fills."
-          },
-          "preferred_direction": {
-            "title": "preferred_direction",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "If disclosed, the direction the user is aiming to execute as. Default None.",
-            "nullable": true
-          },
-          "referral_code": {
-            "title": "referral_code",
-            "type": "string",
-            "default": "",
-            "description": "Optional referral code for the RFQ"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateSendRfqResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateSendRfqResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateSendRfqResultSchema": {
-        "required": [
-          "ask_total_cost",
-          "bid_total_cost",
-          "cancel_reason",
-          "counterparties",
-          "creation_timestamp",
-          "filled_direction",
-          "filled_pct",
-          "label",
-          "last_update_timestamp",
-          "legs",
-          "mark_total_cost",
-          "max_total_cost",
-          "min_total_cost",
-          "partial_fill_step",
-          "preferred_direction",
-          "reducing_direction",
-          "rfq_id",
-          "status",
-          "subaccount_id",
-          "total_cost",
-          "valid_until",
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "ask_total_cost": {
-            "title": "ask_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Ask total cost for the RFQ implied from orderbook (as `sell`)",
-            "nullable": true
-          },
-          "bid_total_cost": {
-            "title": "bid_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Bid total cost for the RFQ implied from orderbook (as `buy`)",
-            "nullable": true
-          },
-          "cancel_reason": {
-            "title": "cancel_reason",
-            "type": "string",
-            "enum": [
-              "",
-              "user_request",
-              "insufficient_margin",
-              "signed_max_fee_too_low",
-              "mmp_trigger",
-              "cancel_on_disconnect",
-              "session_key_deregistered",
-              "subaccount_withdrawn",
-              "rfq_no_longer_open",
-              "compliance"
-            ],
-            "description": "Cancel reason, if any"
-          },
-          "counterparties": {
-            "title": "counterparties",
-            "type": "array",
-            "default": null,
-            "description": "List of requested counterparties, if applicable",
-            "items": {
-              "title": "counterparties",
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Creation timestamp in ms since Unix epoch"
-          },
-          "filled_direction": {
-            "title": "filled_direction",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Direction at which the RFQ was filled (only if filled)",
-            "nullable": true
-          },
-          "filled_pct": {
-            "title": "filled_pct",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percentage of the RFQ that has been filled, from 0 to 1."
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "description": "User-defined label, if any"
-          },
-          "last_update_timestamp": {
-            "title": "last_update_timestamp",
-            "type": "integer",
-            "description": "Last update timestamp in ms since Unix epoch"
-          },
-          "legs": {
-            "title": "legs",
-            "type": "array",
-            "description": "RFQ legs",
-            "items": {
-              "$ref": "#/components/schemas/LegUnpricedSchema"
-            }
-          },
-          "mark_total_cost": {
-            "title": "mark_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Mark total cost for the RFQ (assuming `buy` direction)",
-            "nullable": true
-          },
-          "max_total_cost": {
-            "title": "max_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Max total cost for the RFQ",
-            "nullable": true
-          },
-          "min_total_cost": {
-            "title": "min_total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Min total cost for the RFQ",
-            "nullable": true
-          },
-          "partial_fill_step": {
-            "title": "partial_fill_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Step size for partial fills (default: 1)"
-          },
-          "preferred_direction": {
-            "title": "preferred_direction",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "If disclosed, the direction the user is aiming to execute as.",
-            "nullable": true
-          },
-          "reducing_direction": {
-            "title": "reducing_direction",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "If applicable, the direction from user's perspective that would reduce their position in each leg.",
-            "nullable": true
-          },
-          "rfq_id": {
-            "title": "rfq_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "RFQ ID"
-          },
-          "status": {
-            "title": "status",
-            "type": "string",
-            "enum": [
-              "open",
-              "filled",
-              "cancelled",
-              "expired"
-            ],
-            "description": "Status"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "total_cost": {
-            "title": "total_cost",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Total cost for the RFQ (only if filled)",
-            "nullable": true
-          },
-          "valid_until": {
-            "title": "valid_until",
-            "type": "integer",
-            "description": "RFQ expiry timestamp in ms since Unix epoch"
-          },
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Wallet address of the RFQ sender"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/send_rfq
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/send_rfq:
+    post:
+      tags:
+        - RFQ
+      summary: private/send_rfq
+      description: >-
+        Taker-side call that opens a new RFQ for a multi-leg structure on a
+        subaccount, inviting makers to quote it. You supply the legs
+        (instrument, amount, and direction per leg) plus optional min/max total
+        cost limits that filter only the best quote, a partial-fill step, a
+        label, and a list of specific counterparties to restrict who can see it.
+        Returns the created RFQ including its assigned id and validity window.
+        Requires trade scope for every instrument in the legs.
+      operationId: private_send_rfq
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRfqRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rfq'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    SendRfqRequest:
+      type: object
+      required:
+        - legs
+        - subaccount_id
+      properties:
+        client:
+          default: ''
+          type: string
+        counterparties:
+          default: null
+          type:
+            - array
+            - 'null'
+          items:
+            type: string
+        extra_fee:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          default: '0'
+          type: string
+          format: decimal
+        label:
+          default: ''
+          type: string
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegUnpricedParams'
+        max_total_cost:
+          description: >-
+            Highest total cost you accept when you execute as buyer (`direction:
+            buy`). Optional decimal string (e.g. `"500"`) or JSON number.
+
+
+            Total cost is in USD for the full RFQ size, from your side of the
+            trade. A positive cost means you pay. A negative cost means you
+            receive.
+
+
+            `private/rfq_get_best_quote` and the `{subaccount_id}.best.quotes`
+            channel skip quotes above this value. This is a quote filter only.
+            `private/execute_quote` does not check it, and `private/poll_quotes`
+            returns all quotes. Makers do not see this value.
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        min_total_cost:
+          description: >-
+            Highest total cost you accept when you execute as seller
+            (`direction: sell`). Optional decimal string (e.g. `"-180"`) or JSON
+            number.
+
+
+            It uses the same sign as `max_total_cost`, so a sale that pays you
+            has a negative cost. To set the smallest amount you will receive,
+            send that amount as a negative number. For example, `-180` skips
+            quotes that pay you less than 180. A positive value such as `180`
+            skips only quotes that cost you more than 180.
+
+
+            It applies in the same places as `max_total_cost`.
+            `private/execute_quote` does not check it. Makers do not see this
+            value.
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        partial_fill_step:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          default: '1'
+          type: string
+          format: decimal
+        referral_code:
+          default: ''
+          type: string
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    Rfq:
+      type: object
+      required:
+        - ask_total_cost
+        - bid_total_cost
+        - cancel_reason
+        - creation_timestamp
+        - filled_pct
+        - label
+        - last_update_timestamp
+        - legs
+        - mark_total_cost
+        - max_total_cost
+        - min_total_cost
+        - partial_fill_step
+        - rfq_id
+        - status
+        - subaccount_id
+        - total_cost
+        - valid_until
+        - wallet
+      properties:
+        ask_total_cost:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        bid_total_cost:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        cancel_reason:
+          $ref: '#/components/schemas/RFQCancelReason'
+        counterparties:
+          type:
+            - array
+            - 'null'
+          items:
+            $ref: '#/components/schemas/Address'
+        creation_timestamp:
+          type: integer
+          format: int64
+        filled_direction:
+          anyOf:
+            - $ref: '#/components/schemas/Direction'
+            - type: 'null'
+        filled_pct:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        label:
+          type: string
+        last_update_timestamp:
+          type: integer
+          format: int64
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegUnpricedParams'
+        mark_total_cost:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        max_total_cost:
+          description: >-
+            The `max_total_cost` sent with the RFQ, as a decimal string, or
+            null. It filters the best quote only. See `private/send_rfq`.
+          type:
+            - string
+            - 'null'
+          format: decimal
+        min_total_cost:
+          description: >-
+            The `min_total_cost` sent with the RFQ, as a decimal string, or
+            null. It filters the best quote only. See `private/send_rfq`.
+          type:
+            - string
+            - 'null'
+          format: decimal
+        partial_fill_step:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        rfq_id:
+          description: UUID v4 string
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/RFQStatus'
+        subaccount_id:
+          type: integer
+          format: int64
+        total_cost:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        valid_until:
+          type: integer
+          format: int64
+        wallet:
+          $ref: '#/components/schemas/Address'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    LegUnpricedParams:
+      type: object
+      required:
+        - amount
+        - direction
+        - instrument_name
+      properties:
+        amount:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        direction:
+          $ref: '#/components/schemas/Direction'
+        instrument_name:
+          type: string
+    RFQCancelReason:
+      type: string
+      enum:
+        - ''
+        - user_request
+        - insufficient_margin
+        - signed_max_fee_too_low
+        - mmp_trigger
+        - cancel_on_disconnect
+        - session_key_deregistered
+        - subaccount_withdrawn
+        - rfq_no_longer_open
+        - compliance
+        - validation_failed
+    Address:
+      description: 20-byte Ethereum address as a 0x-prefixed lowercase hex string.
+      type: string
+      maxLength: 42
+      minLength: 42
+      pattern: ^0x[0-9a-fA-F]{40}$
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    RFQStatus:
+      type: string
+      enum:
+        - open
+        - filled
+        - cancelled
+        - expired
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
+- [Changelog](https://docs.derive.xyz/changelog.md)
+- [private/get_rfqs](https://docs.derive.xyz/api-reference/rfq/privateget_rfqs.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

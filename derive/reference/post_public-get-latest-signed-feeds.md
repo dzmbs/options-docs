@@ -1,527 +1,432 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_latest_signed_feeds
 
-# Get Latest Signed Feeds
+> Returns the most recent oracle-signed feed data — spot, forward, volatility (SVI), rate, perp, and perpetual funding-rate feeds — each with signer addresses and signatures for on-chain submission. Optional `currency` and `expiry` filters narrow the result (use `expiry` 0 for the non-expiry feeds: spot, perp and funding); both default to all. Public endpoint.
 
-Get latest signed data feeds
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/public/get_latest_signed_feeds": {
-      "post": {
-        "tags": [
-          "Public"
-        ],
-        "summary": "Get Latest Signed Feeds",
-        "description": "Get latest signed data feeds",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicGetLatestSignedFeedsResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicGetLatestSignedFeedsParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PublicGetLatestSignedFeedsParamsSchema": {
-        "type": "object",
-        "properties": {
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "default": null,
-            "description": "Currency filter, (defaults to all currencies)",
-            "nullable": true
-          },
-          "expiry": {
-            "title": "expiry",
-            "type": "integer",
-            "default": null,
-            "description": "Expiry filter for options and forward data (defaults to all expiries). Use `0` to get data only for spot and perpetuals",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetLatestSignedFeedsResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PublicGetLatestSignedFeedsResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetLatestSignedFeedsResultSchema": {
-        "required": [
-          "fwd_data",
-          "perp_data",
-          "rate_data",
-          "spot_data",
-          "vol_data"
-        ],
-        "type": "object",
-        "properties": {
-          "fwd_data": {
-            "title": "fwd_data",
-            "type": "object",
-            "description": "currency -> expiry -> latest forward feed data",
-            "additionalProperties": {
-              "title": "fwd_data",
-              "type": "object",
-              "additionalProperties": {
-                "$ref": "#/components/schemas/ForwardFeedDataSchema"
-              }
-            }
-          },
-          "perp_data": {
-            "title": "perp_data",
-            "type": "object",
-            "description": "currency -> feed type -> latest perp feed data",
-            "additionalProperties": {
-              "title": "perp_data",
-              "type": "object",
-              "additionalProperties": {
-                "$ref": "#/components/schemas/PerpFeedDataSchema"
-              }
-            }
-          },
-          "rate_data": {
-            "title": "rate_data",
-            "type": "object",
-            "description": "currency -> expiry -> latest rate feed data",
-            "additionalProperties": {
-              "title": "rate_data",
-              "type": "object",
-              "additionalProperties": {
-                "$ref": "#/components/schemas/RateFeedDataSchema"
-              }
-            }
-          },
-          "spot_data": {
-            "title": "spot_data",
-            "type": "object",
-            "description": "currency -> latest spot feed data",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/SpotFeedDataSchema"
-            }
-          },
-          "vol_data": {
-            "title": "vol_data",
-            "type": "object",
-            "description": "currency -> expiry -> latest vol feed data",
-            "additionalProperties": {
-              "title": "vol_data",
-              "type": "object",
-              "additionalProperties": {
-                "$ref": "#/components/schemas/VolFeedDataSchema"
-              }
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "ForwardFeedDataSchema": {
-        "required": [
-          "confidence",
-          "currency",
-          "deadline",
-          "expiry",
-          "fwd_diff",
-          "signatures",
-          "spot_aggregate_latest",
-          "spot_aggregate_start",
-          "timestamp"
-        ],
-        "type": "object",
-        "properties": {
-          "confidence": {
-            "title": "confidence",
-            "type": "string",
-            "format": "decimal",
-            "description": "The confidence score of the price"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "The currency for which the spot feed represents"
-          },
-          "deadline": {
-            "title": "deadline",
-            "type": "integer",
-            "description": "The latest time the data can be submitted on chain"
-          },
-          "expiry": {
-            "title": "expiry",
-            "type": "integer",
-            "description": "The expiry for the forward feed"
-          },
-          "fwd_diff": {
-            "title": "fwd_diff",
-            "type": "string",
-            "format": "decimal",
-            "description": "difference of forward price from current spot price"
-          },
-          "signatures": {
-            "$ref": "#/components/schemas/OracleSignatureDataSchema"
-          },
-          "spot_aggregate_latest": {
-            "title": "spot_aggregate_latest",
-            "type": "string",
-            "format": "decimal",
-            "description": "expiry -> spot * time value at the latest timestamp"
-          },
-          "spot_aggregate_start": {
-            "title": "spot_aggregate_start",
-            "type": "string",
-            "format": "decimal",
-            "description": "spot * time value at the start of the settlement period"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "The timestamp for which the data was created"
-          }
-        },
-        "additionalProperties": false
-      },
-      "OracleSignatureDataSchema": {
-        "type": "object",
-        "properties": {
-          "signatures": {
-            "title": "signatures",
-            "type": "array",
-            "description": "The signatures of the given signers",
-            "items": {
-              "title": "signatures",
-              "type": "string"
-            }
-          },
-          "signers": {
-            "title": "signers",
-            "type": "array",
-            "description": "The signers who verify the data integrity",
-            "items": {
-              "title": "signers",
-              "type": "string"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "PerpFeedDataSchema": {
-        "required": [
-          "confidence",
-          "currency",
-          "deadline",
-          "signatures",
-          "spot_diff_value",
-          "timestamp",
-          "type"
-        ],
-        "type": "object",
-        "properties": {
-          "confidence": {
-            "title": "confidence",
-            "type": "string",
-            "format": "decimal",
-            "description": "The confidence score of the price"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "The currency for which the spot feed represents"
-          },
-          "deadline": {
-            "title": "deadline",
-            "type": "integer",
-            "description": "The latest time the data can be submitted on chain"
-          },
-          "signatures": {
-            "$ref": "#/components/schemas/OracleSignatureDataSchema"
-          },
-          "spot_diff_value": {
-            "title": "spot_diff_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "The difference between the spot price and the perp price"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "The timestamp for which the data was created"
-          },
-          "type": {
-            "title": "type",
-            "type": "string",
-            "enum": [
-              "P",
-              "A",
-              "B"
-            ],
-            "description": "The type of perp feed; mid price, ask impact or bid impact"
-          }
-        },
-        "additionalProperties": false
-      },
-      "RateFeedDataSchema": {
-        "required": [
-          "confidence",
-          "currency",
-          "deadline",
-          "expiry",
-          "rate",
-          "signatures",
-          "timestamp"
-        ],
-        "type": "object",
-        "properties": {
-          "confidence": {
-            "title": "confidence",
-            "type": "string",
-            "format": "decimal",
-            "description": "The confidence score of the rate"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "The currency for which the spot feed represents"
-          },
-          "deadline": {
-            "title": "deadline",
-            "type": "integer",
-            "description": "The latest time the data can be submitted on chain"
-          },
-          "expiry": {
-            "title": "expiry",
-            "type": "integer",
-            "description": "The expiry for the rate feed"
-          },
-          "rate": {
-            "title": "rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "The implied rate for the currency/expiry"
-          },
-          "signatures": {
-            "$ref": "#/components/schemas/OracleSignatureDataSchema"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "The timestamp for which the data was created"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SpotFeedDataSchema": {
-        "required": [
-          "confidence",
-          "currency",
-          "deadline",
-          "price",
-          "signatures",
-          "timestamp"
-        ],
-        "type": "object",
-        "properties": {
-          "confidence": {
-            "title": "confidence",
-            "type": "string",
-            "format": "decimal",
-            "description": "The confidence score of the price"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "The currency for which the spot feed represents"
-          },
-          "deadline": {
-            "title": "deadline",
-            "type": "integer",
-            "description": "The latest time the data can be submitted on chain"
-          },
-          "feed_source_type": {
-            "title": "feed_source_type",
-            "type": "string",
-            "default": "S",
-            "enum": [
-              "S",
-              "O"
-            ],
-            "description": "The source of the feed"
-          },
-          "price": {
-            "title": "price",
-            "type": "string",
-            "format": "decimal",
-            "description": "The price of the currency in USD"
-          },
-          "signatures": {
-            "$ref": "#/components/schemas/OracleSignatureDataSchema"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "The timestamp for which the data was created"
-          }
-        },
-        "additionalProperties": false
-      },
-      "VolFeedDataSchema": {
-        "required": [
-          "confidence",
-          "currency",
-          "deadline",
-          "expiry",
-          "signatures",
-          "timestamp",
-          "vol_data"
-        ],
-        "type": "object",
-        "properties": {
-          "confidence": {
-            "title": "confidence",
-            "type": "string",
-            "format": "decimal",
-            "description": "The confidence score of the price"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "The currency for which the spot feed represents"
-          },
-          "deadline": {
-            "title": "deadline",
-            "type": "integer",
-            "description": "The latest time the data can be submitted on chain"
-          },
-          "expiry": {
-            "title": "expiry",
-            "type": "integer",
-            "description": "The expiry for the options for the vol feed"
-          },
-          "signatures": {
-            "$ref": "#/components/schemas/OracleSignatureDataSchema"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "The timestamp for which the data was created"
-          },
-          "vol_data": {
-            "$ref": "#/components/schemas/VolSVIParamDataSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "VolSVIParamDataSchema": {
-        "required": [
-          "SVI_a",
-          "SVI_b",
-          "SVI_fwd",
-          "SVI_m",
-          "SVI_refTau",
-          "SVI_rho",
-          "SVI_sigma"
-        ],
-        "type": "object",
-        "properties": {
-          "SVI_a": {
-            "title": "SVI_a",
-            "type": "string",
-            "format": "decimal"
-          },
-          "SVI_b": {
-            "title": "SVI_b",
-            "type": "string",
-            "format": "decimal"
-          },
-          "SVI_fwd": {
-            "title": "SVI_fwd",
-            "type": "string",
-            "format": "decimal"
-          },
-          "SVI_m": {
-            "title": "SVI_m",
-            "type": "string",
-            "format": "decimal"
-          },
-          "SVI_refTau": {
-            "title": "SVI_refTau",
-            "type": "string",
-            "format": "decimal"
-          },
-          "SVI_rho": {
-            "title": "SVI_rho",
-            "type": "string",
-            "format": "decimal"
-          },
-          "SVI_sigma": {
-            "title": "SVI_sigma",
-            "type": "string",
-            "format": "decimal"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /public/get_latest_signed_feeds
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_latest_signed_feeds:
+    post:
+      tags:
+        - Market Data
+      summary: public/get_latest_signed_feeds
+      description: >-
+        Returns the most recent oracle-signed feed data — spot, forward,
+        volatility (SVI), rate, perp, and perpetual funding-rate feeds — each
+        with signer addresses and signatures for on-chain submission. Optional
+        `currency` and `expiry` filters narrow the result (use `expiry` 0 for
+        the non-expiry feeds: spot, perp and funding); both default to all.
+        Public endpoint.
+      operationId: public_get_latest_signed_feeds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetLatestSignedFeedsRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLatestSignedFeedsResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetLatestSignedFeedsRequest:
+      type: object
+      properties:
+        currency:
+          description: Currency filter, (defaults to all currencies)
+          type:
+            - string
+            - 'null'
+        expiry:
+          description: >-
+            Expiry filter for options and forward data (defaults to all
+            expiries). Use `0` to get data only for spot and perpetuals.
+          type:
+            - integer
+            - 'null'
+          format: uint64
+          minimum: 0
+    GetLatestSignedFeedsResponse:
+      type: object
+      required:
+        - funding_data
+        - fwd_data
+        - perp_data
+        - rate_data
+        - spot_data
+        - vol_data
+      properties:
+        funding_data:
+          description: currency -> latest funding-rate feed data
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FundingFeedDataResponse'
+        fwd_data:
+          description: currency -> expiry -> latest forward feed data
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/ForwardFeedDataResponse'
+        perp_data:
+          description: currency -> feed type -> latest perp feed data
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/PerpFeedDataResponse'
+        rate_data:
+          description: currency -> expiry -> latest rate feed data
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/RateFeedDataResponse'
+        spot_data:
+          description: currency -> latest spot feed data
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SpotFeedDataResponse'
+        vol_data:
+          description: currency -> expiry -> latest vol feed data
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/VolFeedDataResponse'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    FundingFeedDataResponse:
+      type: object
+      required:
+        - confidence
+        - currency
+        - deadline
+        - funding_rate
+        - signatures
+        - timestamp
+      properties:
+        confidence:
+          type: string
+        currency:
+          type: string
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+        funding_rate:
+          description: Per-hour funding rate as a decimal string.
+          type: string
+        signatures:
+          $ref: '#/components/schemas/OracleSignatureDataResponse'
+        timestamp:
+          type: integer
+          format: uint64
+          minimum: 0
+    ForwardFeedDataResponse:
+      type: object
+      required:
+        - confidence
+        - currency
+        - deadline
+        - expiry
+        - fwd_diff
+        - signatures
+        - spot_aggregate_latest
+        - spot_aggregate_start
+        - timestamp
+      properties:
+        confidence:
+          type: string
+        currency:
+          type: string
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+        expiry:
+          type: integer
+          format: uint64
+          minimum: 0
+        fwd_diff:
+          type: string
+        signatures:
+          $ref: '#/components/schemas/OracleSignatureDataResponse'
+        spot_aggregate_latest:
+          type: string
+        spot_aggregate_start:
+          type: string
+        timestamp:
+          type: integer
+          format: uint64
+          minimum: 0
+    PerpFeedDataResponse:
+      type: object
+      required:
+        - confidence
+        - currency
+        - deadline
+        - signatures
+        - spot_diff_value
+        - timestamp
+        - type
+      properties:
+        confidence:
+          type: string
+        currency:
+          type: string
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+        signatures:
+          $ref: '#/components/schemas/OracleSignatureDataResponse'
+        spot_diff_value:
+          type: string
+        timestamp:
+          type: integer
+          format: uint64
+          minimum: 0
+        type:
+          type: string
+    RateFeedDataResponse:
+      type: object
+      required:
+        - confidence
+        - currency
+        - deadline
+        - expiry
+        - rate
+        - signatures
+        - timestamp
+      properties:
+        confidence:
+          type: string
+        currency:
+          type: string
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+        expiry:
+          type: integer
+          format: uint64
+          minimum: 0
+        rate:
+          type: string
+        signatures:
+          $ref: '#/components/schemas/OracleSignatureDataResponse'
+        timestamp:
+          type: integer
+          format: uint64
+          minimum: 0
+    SpotFeedDataResponse:
+      type: object
+      required:
+        - confidence
+        - currency
+        - deadline
+        - price
+        - signatures
+        - timestamp
+      properties:
+        confidence:
+          type: string
+        currency:
+          type: string
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+        feed_source_type:
+          type:
+            - string
+            - 'null'
+        price:
+          type: string
+        signatures:
+          $ref: '#/components/schemas/OracleSignatureDataResponse'
+        timestamp:
+          type: integer
+          format: uint64
+          minimum: 0
+    VolFeedDataResponse:
+      type: object
+      required:
+        - confidence
+        - currency
+        - deadline
+        - expiry
+        - signatures
+        - timestamp
+        - vol_data
+      properties:
+        confidence:
+          type: string
+        currency:
+          type: string
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+        expiry:
+          type: integer
+          format: uint64
+          minimum: 0
+        signatures:
+          $ref: '#/components/schemas/OracleSignatureDataResponse'
+        timestamp:
+          type: integer
+          format: uint64
+          minimum: 0
+        vol_data:
+          $ref: '#/components/schemas/VolSVIParamDataResponse'
+    OracleSignatureDataResponse:
+      type: object
+      required:
+        - signatures
+        - signers
+      properties:
+        signatures:
+          type: array
+          items:
+            type: string
+        signers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+    VolSVIParamDataResponse:
+      type: object
+      required:
+        - SVI_a
+        - SVI_b
+        - SVI_fwd
+        - SVI_m
+        - SVI_refTau
+        - SVI_rho
+        - SVI_sigma
+      properties:
+        SVI_a:
+          type: string
+        SVI_b:
+          type: string
+        SVI_fwd:
+          type: string
+        SVI_m:
+          type: string
+        SVI_refTau:
+          type: string
+        SVI_rho:
+          type: string
+        SVI_sigma:
+          type: string
+    Address:
+      description: 20-byte Ethereum address as a 0x-prefixed lowercase hex string.
+      type: string
+      maxLength: 42
+      minLength: 42
+      pattern: ^0x[0-9a-fA-F]{40}$
+
+````
+
+## Related topics
+
+- [public/get_vault](https://docs.derive.xyz/api-reference/vault-shareholders/publicget_vault.md)
+- [public/get_time](https://docs.derive.xyz/api-reference/system/publicget_time.md)
+- [public/get_vaults](https://docs.derive.xyz/api-reference/vault-shareholders/publicget_vaults.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

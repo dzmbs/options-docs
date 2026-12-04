@@ -1,849 +1,737 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/replace
 
-# Replace
+> Atomically cancels a resting order (identified by order_id_to_cancel or nonce_to_cancel) and submits a replacement order in a single request. The payload is a full new-order specification plus the cancel target and an optional expected_filled_amount guard. Requires a signed order payload and Orderbook trade scope; returns both the cancelled and the newly created order.
 
-Cancel an existing order with nonce or order_id and create new order with different order_id in a single RPC call.<br /><br />If the cancel fails, the new order will not be created.<br />If the cancel succeeds but the new order fails, the old order will still be cancelled.
-Required minimum session key permission level is `admin`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/replace": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Replace",
-        "description": "Cancel an existing order with nonce or order_id and create new order with different order_id in a single RPC call.<br /><br />If the cancel fails, the new order will not be created.<br />If the cancel succeeds but the new order fails, the old order will still be cancelled.\nRequired minimum session key permission level is `admin`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateReplaceResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateReplaceParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "OrderResponseSchema": {
-        "required": [
-          "amount",
-          "average_price",
-          "cancel_reason",
-          "creation_timestamp",
-          "direction",
-          "filled_amount",
-          "instrument_name",
-          "is_transfer",
-          "label",
-          "last_update_timestamp",
-          "limit_price",
-          "max_fee",
-          "mmp",
-          "nonce",
-          "order_fee",
-          "order_id",
-          "order_status",
-          "order_type",
-          "quote_id",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "subaccount_id",
-          "time_in_force"
-        ],
-        "type": "object",
-        "properties": {
-          "algo_duration_sec": {
-            "title": "algo_duration_sec",
-            "type": "integer",
-            "default": null,
-            "description": "Total execution window in seconds",
-            "nullable": true
-          },
-          "algo_num_slices": {
-            "title": "algo_num_slices",
-            "type": "integer",
-            "default": null,
-            "description": "Number of child executions",
-            "nullable": true
-          },
-          "algo_slices_completed": {
-            "title": "algo_slices_completed",
-            "type": "integer",
-            "default": null,
-            "description": "Number of slices executed so far",
-            "nullable": true
-          },
-          "algo_type": {
-            "title": "algo_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "twap"
-            ],
-            "description": "Algo order type (twap or vwap)",
-            "nullable": true
-          },
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Order amount in units of the base"
-          },
-          "average_price": {
-            "title": "average_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average fill price"
-          },
-          "cancel_reason": {
-            "title": "cancel_reason",
-            "type": "string",
-            "enum": [
-              "",
-              "user_request",
-              "mmp_trigger",
-              "insufficient_margin",
-              "signed_max_fee_too_low",
-              "cancel_on_disconnect",
-              "ioc_or_market_partial_fill",
-              "session_key_deregistered",
-              "subaccount_withdrawn",
-              "compliance",
-              "trigger_failed",
-              "validation_failed",
-              "algo_completed"
-            ],
-            "description": "If cancelled, reason behind order cancellation"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Creation timestamp (in ms since Unix epoch)"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Order direction"
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": "0",
-            "description": "(Optional) Extra fee in USDC added to the total final fee paid by user (must be between 0.000001 and 1,000 USDC).",
-            "nullable": true
-          },
-          "filled_amount": {
-            "title": "filled_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total filled amount for the order"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "is_transfer": {
-            "title": "is_transfer",
-            "type": "boolean",
-            "description": "Whether the order was generated through `private/transfer_position`"
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "description": "Optional user-defined label for the order"
-          },
-          "last_update_timestamp": {
-            "title": "last_update_timestamp",
-            "type": "integer",
-            "description": "Last update timestamp (in ms since Unix epoch)"
-          },
-          "limit_price": {
-            "title": "limit_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Limit price in quote currency"
-          },
-          "max_fee": {
-            "title": "max_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Max fee PER contract, denominated in USDC.Max fee must be > 2 x max(taker_fee, maker_fee) x spot_price + extra_fee / amount.If the order crosses the book, it must be >= 2 x max(taker_fee, maker_fee) x spot_price + base_fee / fill_amount + extra_fee / amount.Note, in this calculation, regardless of the account taker / maker fees, the standard taker / maker fees are used."
-          },
-          "mmp": {
-            "title": "mmp",
-            "type": "boolean",
-            "description": "Whether the order is tagged for market maker protections"
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Unique nonce defined as (UTC_timestamp in ms)(random_number_up_to_3_digits) (e.g. 1695836058725001, where 001 is the random number)"
-          },
-          "order_fee": {
-            "title": "order_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Order fee paid so far"
-          },
-          "order_id": {
-            "title": "order_id",
-            "type": "string",
-            "description": "Order ID"
-          },
-          "order_status": {
-            "title": "order_status",
-            "type": "string",
-            "enum": [
-              "open",
-              "filled",
-              "cancelled",
-              "expired",
-              "untriggered",
-              "algo_active"
-            ],
-            "description": "Order status"
-          },
-          "order_type": {
-            "title": "order_type",
-            "type": "string",
-            "enum": [
-              "limit",
-              "market"
-            ],
-            "description": "Order type"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Quote ID if the trade was executed via RFQ",
-            "nullable": true
-          },
-          "replaced_order_id": {
-            "title": "replaced_order_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "If replaced, ID of the order that was replaced",
-            "nullable": true
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the order"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Signature expiry timestamp"
-          },
-          "signed_limit_price": {
-            "title": "signed_limit_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "The original limit price that the user signed. Only set when the order was adjusted (i.e., for post-only orders with reject_post_only=false that would have crossed). Used for on-chain submission.",
-            "nullable": true
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Owner wallet address or registered session key that signed order"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "time_in_force": {
-            "title": "time_in_force",
-            "type": "string",
-            "enum": [
-              "gtc",
-              "post_only",
-              "fok",
-              "ioc"
-            ],
-            "description": "Time in force"
-          },
-          "trigger_price": {
-            "title": "trigger_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "(Required for trigger orders) Index or Market price to trigger order at",
-            "nullable": true
-          },
-          "trigger_price_type": {
-            "title": "trigger_price_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "mark",
-              "index"
-            ],
-            "description": "(Required for trigger orders) Trigger with Index or Mark Price",
-            "nullable": true
-          },
-          "trigger_reject_message": {
-            "title": "trigger_reject_message",
-            "type": "string",
-            "default": null,
-            "description": "(Required for trigger orders) Error message if error occured during trigger",
-            "nullable": true
-          },
-          "trigger_type": {
-            "title": "trigger_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "stoploss",
-              "takeprofit"
-            ],
-            "description": "(Required for trigger orders) Stop-loss or Take-profit.",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "TradeResponseSchema": {
-        "required": [
-          "direction",
-          "expected_rebate",
-          "extra_fee",
-          "index_price",
-          "instrument_name",
-          "is_transfer",
-          "label",
-          "liquidity_role",
-          "mark_price",
-          "order_id",
-          "quote_id",
-          "realized_pnl",
-          "realized_pnl_excl_fees",
-          "rfq_id",
-          "subaccount_id",
-          "timestamp",
-          "trade_amount",
-          "trade_fee",
-          "trade_id",
-          "trade_price",
-          "transaction_id",
-          "tx_hash",
-          "tx_status"
-        ],
-        "type": "object",
-        "properties": {
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Order direction"
-          },
-          "expected_rebate": {
-            "title": "expected_rebate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Expected rebate for this trade"
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Extra fee in USDC added by the referring client (included in trade fee)"
-          },
-          "index_price": {
-            "title": "index_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Index price of the underlying at the time of the trade"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "is_transfer": {
-            "title": "is_transfer",
-            "type": "boolean",
-            "description": "Whether the trade was generated through `private/transfer_position`"
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "description": "Optional user-defined label for the order"
-          },
-          "liquidity_role": {
-            "title": "liquidity_role",
-            "type": "string",
-            "enum": [
-              "maker",
-              "taker"
-            ],
-            "description": "Role of the user in the trade"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Mark price of the instrument at the time of the trade"
-          },
-          "order_id": {
-            "title": "order_id",
-            "type": "string",
-            "description": "Order ID"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Quote ID if the trade was executed via RFQ",
-            "nullable": true
-          },
-          "realized_pnl": {
-            "title": "realized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized PnL for this trade"
-          },
-          "realized_pnl_excl_fees": {
-            "title": "realized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized PnL for this trade using cost accounting that excludes fees"
-          },
-          "rfq_id": {
-            "title": "rfq_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "RFQ ID if the trade was executed via RFQ",
-            "nullable": true
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "Trade timestamp (in ms since Unix epoch)"
-          },
-          "trade_amount": {
-            "title": "trade_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount filled in this trade"
-          },
-          "trade_fee": {
-            "title": "trade_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Base_fee (only takers) + unit_fee (adjusted via rebates / discounts) + extra_fee (set by referrring client))"
-          },
-          "trade_id": {
-            "title": "trade_id",
-            "type": "string",
-            "description": "Trade ID"
-          },
-          "trade_price": {
-            "title": "trade_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Price at which the trade was filled"
-          },
-          "transaction_id": {
-            "title": "transaction_id",
-            "type": "string",
-            "description": "The transaction id of the related settlement transaction"
-          },
-          "tx_hash": {
-            "title": "tx_hash",
-            "type": "string",
-            "default": null,
-            "description": "Blockchain transaction hash",
-            "nullable": true
-          },
-          "tx_status": {
-            "title": "tx_status",
-            "type": "string",
-            "enum": [
-              "requested",
-              "pending",
-              "settled",
-              "reverted",
-              "ignored",
-              "timed_out"
-            ],
-            "description": "Blockchain transaction status"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateReplaceParamsSchema": {
-        "required": [
-          "amount",
-          "direction",
-          "instrument_name",
-          "limit_price",
-          "max_fee",
-          "nonce",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "algo_duration_sec": {
-            "title": "algo_duration_sec",
-            "type": "integer",
-            "default": null,
-            "description": "Total execution window in seconds (required for algo orders)",
-            "nullable": true
-          },
-          "algo_num_slices": {
-            "title": "algo_num_slices",
-            "type": "integer",
-            "default": null,
-            "description": "Number of child executions to split the order into (required for algo orders)",
-            "nullable": true
-          },
-          "algo_type": {
-            "title": "algo_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "twap"
-            ],
-            "description": "Algo order type (twap). Cannot be combined with trigger fields.",
-            "nullable": true
-          },
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Order amount in units of the base"
-          },
-          "client": {
-            "title": "client",
-            "type": "string",
-            "default": "",
-            "description": "Client that submitted the order",
-            "nullable": true
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Order direction"
-          },
-          "expected_filled_amount": {
-            "title": "expected_filled_amount",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Optional check to only create new order if old order filled_amount is equal to this value.",
-            "nullable": true
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": "0",
-            "description": "Extra fee in USDC added to the total final fee paid by user and directly sent to client / builder (must be between 0.000001 and 1000 USDC). The `referral_code` field must also be filled out. See Builder Fee page in docs for more info."
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "is_atomic_signing": {
-            "title": "is_atomic_signing",
-            "type": "boolean",
-            "default": false,
-            "description": "Used by vaults to determine whether the signature is an EIP-1271 signature.",
-            "nullable": true
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "default": "",
-            "description": "Optional user-defined label for the order"
-          },
-          "limit_price": {
-            "title": "limit_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Limit price in quote currency.<br />This field is still required for market orders because it is a component of the signature. However, market orders will not leave a resting order in the book in case of a partial fill."
-          },
-          "max_fee": {
-            "title": "max_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Max fee PER contract, denominated in USDC.<br />For resting orders (maker orders), max_fee must be > 2 x max(taker_fee, maker_fee) x spot_price + extra_fee / amount.For crossing orders (taker order), max_fee must be > maker max_fee + base_fee / fill_amount.<br />Note, in this calculation, regardless of the custom account taker / maker fees, the standard taker / maker fees are used.<br />The max(limit_price, index_price) is used to calculate the notional volume."
-          },
-          "mmp": {
-            "title": "mmp",
-            "type": "boolean",
-            "default": false,
-            "description": "Whether the order is tagged for market maker protections (default false)"
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Unique nonce defined as (UTC_timestamp in ms)(random_number_up_to_3_digits) (e.g. 1695836058725001, where 001 is the random number).<br />Note, using a random number beyond 3 digits will cause JSON serialization to fail."
-          },
-          "nonce_to_cancel": {
-            "title": "nonce_to_cancel",
-            "type": "integer",
-            "default": null,
-            "description": "Cancel order by nonce (choose either order_id or nonce).",
-            "nullable": true
-          },
-          "order_id_to_cancel": {
-            "title": "order_id_to_cancel",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Cancel order by order_id (choose either order_id or nonce).",
-            "nullable": true
-          },
-          "order_type": {
-            "title": "order_type",
-            "type": "string",
-            "default": "limit",
-            "enum": [
-              "limit",
-              "market"
-            ],
-            "description": "Order type:<br />- `limit`: limit order (default)<br />- `market`: market order, note that limit_price is still required for market orders, but unfilled order portion will be marked as cancelled"
-          },
-          "reduce_only": {
-            "title": "reduce_only",
-            "type": "boolean",
-            "default": false,
-            "description": "If true, the order will not be able to increase position's size (default false). If the order amount exceeds available position size, the order will be filled up to the position size and the remainder will be cancelled. This flag is only supported for market orders or non-resting limit orders (IOC or FOK)"
-          },
-          "referral_code": {
-            "title": "referral_code",
-            "type": "string",
-            "default": "",
-            "description": "Optional referral code for the order"
-          },
-          "reject_post_only": {
-            "title": "reject_post_only",
-            "type": "boolean",
-            "default": true,
-            "description": "If true (default), post-only orders that would cross the book are rejected. If false, the limit price is adjusted to be 1 tick away from the BBO instead of rejecting."
-          },
-          "reject_timestamp": {
-            "title": "reject_timestamp",
-            "type": "integer",
-            "default": 9223372036854776000,
-            "description": "UTC timestamp in ms, if provided the matching engine will reject the order with an error if `reject_timestamp` < `server_time`. Note that the timestamp must be consistent with the server time: use `public/get_time` method to obtain current server time."
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the order"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Unix timestamp in seconds. Order signature becomes invalid after this time, and the system will cancel the order.<br />Expiry MUST be at least 5 min from now."
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Owner wallet address or registered session key that signed order"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "time_in_force": {
-            "title": "time_in_force",
-            "type": "string",
-            "default": "gtc",
-            "enum": [
-              "gtc",
-              "post_only",
-              "fok",
-              "ioc"
-            ],
-            "description": "Time in force behaviour:<br />- `gtc`: good til cancelled (default)<br />- `post_only`: a limit order that will be rejected if it crosses any order in the book, i.e. acts as a taker order<br />- `fok`: fill or kill, will be rejected if it is not fully filled<br />- `ioc`: immediate or cancel, fill at best bid/ask (market) or at limit price (limit), the unfilled portion is cancelled<br />Note that the order will still expire on the `signature_expiry_sec` timestamp."
-          },
-          "trigger_price": {
-            "title": "trigger_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "(Required for trigger orders) \"index\" or \"mark\" price to trigger order at",
-            "nullable": true
-          },
-          "trigger_price_type": {
-            "title": "trigger_price_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "mark",
-              "index"
-            ],
-            "description": "(Required for trigger orders) Trigger with \"mark\" price as \"index\" price type not supported yet.",
-            "nullable": true
-          },
-          "trigger_type": {
-            "title": "trigger_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "stoploss",
-              "takeprofit"
-            ],
-            "description": "(Required for trigger orders) \"stoploss\" or \"takeprofit\"",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateReplaceResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateReplaceResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateReplaceResultSchema": {
-        "required": [
-          "cancelled_order"
-        ],
-        "type": "object",
-        "properties": {
-          "cancelled_order": {
-            "$ref": "#/components/schemas/OrderResponseSchema"
-          },
-          "create_order_error": {
-            "$ref": "#/components/schemas/RPCErrorFormatSchema",
-            "nullable": true
-          },
-          "order": {
-            "$ref": "#/components/schemas/OrderResponseSchema",
-            "nullable": true
-          },
-          "trades": {
-            "title": "trades",
-            "type": "array",
-            "default": null,
-            "description": "List of trades executed by the created order",
-            "items": {
-              "$ref": "#/components/schemas/TradeResponseSchema"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "RPCErrorFormatSchema": {
-        "required": [
-          "code",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "title": "code",
-            "type": "integer"
-          },
-          "data": {
-            "title": "data",
-            "type": "string",
-            "default": null,
-            "nullable": true
-          },
-          "message": {
-            "title": "message",
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/replace
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/replace:
+    post:
+      tags:
+        - Orderbook
+      summary: private/replace
+      description: >-
+        Atomically cancels a resting order (identified by order_id_to_cancel or
+        nonce_to_cancel) and submits a replacement order in a single request.
+        The payload is a full new-order specification plus the cancel target and
+        an optional expected_filled_amount guard. Requires a signed order
+        payload and Orderbook trade scope; returns both the cancelled and the
+        newly created order.
+      operationId: private_replace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceOrderRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplaceOrderResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    ReplaceOrderRequest:
+      description: >-
+        `private/replace` parameters: a `private/order` payload plus the
+        cancel-target fields (`order_id_to_cancel`, `nonce_to_cancel`,
+        `expected_filled_amount`).
+      type: object
+      required:
+        - amount
+        - direction
+        - instrument_name
+        - limit_price
+        - max_fee
+        - nonce
+        - signature
+        - signature_expiry_sec
+        - signer
+        - subaccount_id
+      properties:
+        algo_duration_sec:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_num_slices:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_type:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/AlgoType'
+            - type: 'null'
+        amount:
+          description: >-
+            Order amount in units of the base, as a decimal string (e.g.
+            `"1.5"`) or a JSON number.
+          type: string
+          format: decimal
+        client:
+          default: null
+          type:
+            - string
+            - 'null'
+        direction:
+          $ref: '#/components/schemas/Direction'
+        expected_filled_amount:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        extra_fee:
+          description: >-
+            Optional builder fee for the whole order, in USDC, as a decimal
+            string or JSON number. Each fill pays its pro-rata share. Defaults
+            to zero.
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        instrument_name:
+          type: string
+        is_atomic_signing:
+          default: null
+          type:
+            - boolean
+            - 'null'
+        label:
+          default: null
+          type:
+            - string
+            - 'null'
+        limit_price:
+          description: >-
+            Limit price in quote currency, as a decimal string (e.g. `"3100.5"`)
+            or a JSON number.
+          type: string
+          format: decimal
+        max_fee:
+          description: >-
+            Max fee per unit of volume in quote currency, as a decimal string or
+            a JSON number.
+          type: string
+          format: decimal
+        mmp:
+          description: >-
+            Tags the order for market maker protection. Only tagged orders are
+            cancelled by cancel on disconnect.
+          default: null
+          type:
+            - boolean
+            - 'null'
+        nonce:
+          type: string
+        nonce_to_cancel:
+          default: null
+          type:
+            - string
+            - 'null'
+        order_id_to_cancel:
+          description: Optional UUID v4 string
+          default: null
+          type:
+            - string
+            - 'null'
+          format: uuid
+        order_type:
+          $ref: '#/components/schemas/OrderType'
+          default: limit
+        reduce_only:
+          default: null
+          type:
+            - boolean
+            - 'null'
+        referral_code:
+          default: null
+          type:
+            - string
+            - 'null'
+        reject_post_only:
+          default: null
+          type:
+            - boolean
+            - 'null'
+        reject_timestamp:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        signature:
+          type: string
+        signature_expiry_sec:
+          type: integer
+          format: int64
+        signer:
+          type: string
+        subaccount_id:
+          type: integer
+          format: int64
+        time_in_force:
+          $ref: '#/components/schemas/TimeInForce'
+          default: gtc
+        trigger_price:
+          description: >-
+            Trigger price as a decimal string or JSON number; omit for
+            non-trigger orders.
+          default: null
+          type:
+            - string
+            - 'null'
+          format: decimal
+        trigger_price_type:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/TriggerPriceType'
+            - type: 'null'
+        trigger_type:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/TriggerType'
+            - type: 'null'
+    ReplaceOrderResponse:
+      type: object
+      required:
+        - cancelled_order
+      properties:
+        cancelled_order:
+          $ref: '#/components/schemas/Order'
+        create_order_error:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/RPCError'
+            - type: 'null'
+        order:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/Order'
+            - type: 'null'
+        trades:
+          default: null
+          type:
+            - array
+            - 'null'
+          items:
+            $ref: '#/components/schemas/Trade'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    AlgoType:
+      type: string
+      enum:
+        - twap
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    OrderType:
+      type: string
+      enum:
+        - limit
+        - market
+    TimeInForce:
+      type: string
+      enum:
+        - gtc
+        - post_only
+        - fok
+        - ioc
+    TriggerPriceType:
+      type: string
+      enum:
+        - mark
+        - index
+    TriggerType:
+      type: string
+      enum:
+        - stoploss
+        - takeprofit
+    Order:
+      type: object
+      required:
+        - amount
+        - average_price
+        - creation_timestamp
+        - direction
+        - extra_fee
+        - filled_amount
+        - instrument_name
+        - is_transfer
+        - last_update_timestamp
+        - limit_price
+        - max_fee
+        - mmp
+        - nonce
+        - order_fee
+        - order_id
+        - order_status
+        - order_type
+        - quote_id
+        - replaced_order_id
+        - signature
+        - signature_expiry_sec
+        - signed_limit_price
+        - signer
+        - subaccount_id
+        - time_in_force
+        - trigger_price
+      properties:
+        algo_duration_sec:
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_num_slices:
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_slices_completed:
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_type:
+          anyOf:
+            - $ref: '#/components/schemas/AlgoType'
+            - type: 'null'
+        amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        average_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        cancel_reason:
+          $ref: '#/components/schemas/CancelReason'
+          default: ''
+        creation_timestamp:
+          type: integer
+          format: int64
+        direction:
+          $ref: '#/components/schemas/Direction'
+        extra_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        filled_amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        instrument_name:
+          type: string
+        is_transfer:
+          type: boolean
+        label:
+          default: ''
+          type: string
+        last_update_timestamp:
+          type: integer
+          format: int64
+        limit_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        max_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        mmp:
+          type: boolean
+        nonce:
+          type: string
+        order_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        order_id:
+          type: string
+        order_status:
+          $ref: '#/components/schemas/OrderStatus'
+        order_type:
+          $ref: '#/components/schemas/OrderType'
+        quote_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        replaced_order_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        signature:
+          type: string
+        signature_expiry_sec:
+          type: integer
+          format: int64
+        signed_limit_price:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        signer:
+          type: string
+        subaccount_id:
+          type: integer
+          format: int64
+        time_in_force:
+          $ref: '#/components/schemas/TimeInForce'
+        trigger_price:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        trigger_price_type:
+          anyOf:
+            - $ref: '#/components/schemas/TriggerPriceType'
+            - type: 'null'
+        trigger_reject_message:
+          type:
+            - string
+            - 'null'
+        trigger_type:
+          anyOf:
+            - $ref: '#/components/schemas/TriggerType'
+            - type: 'null'
+    Trade:
+      description: Info that the user expects to get delivered when requesting trade info.
+      type: object
+      required:
+        - block_trade_id
+        - direction
+        - expected_rebate
+        - extra_fee
+        - index_price
+        - instrument_name
+        - is_transfer
+        - liquidity_role
+        - mark_price
+        - op_uuid
+        - order_id
+        - quote_id
+        - realized_pnl
+        - realized_pnl_excl_fees
+        - rfq_id
+        - subaccount_id
+        - timestamp
+        - trade_amount
+        - trade_fee
+        - trade_id
+        - trade_price
+      properties:
+        batch_status:
+          description: Settlement batch status; `null` if processed by sequencer.
+          anyOf:
+            - $ref: '#/components/schemas/BatchStatus'
+            - type: 'null'
+        block_trade_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        direction:
+          $ref: '#/components/schemas/Direction'
+        expected_rebate:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        extra_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        index_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        instrument_name:
+          type: string
+        is_transfer:
+          type: boolean
+        label:
+          default: ''
+          type: string
+        liquidity_role:
+          $ref: '#/components/schemas/LiquidityRole'
+        mark_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        op_uuid:
+          type: string
+        order_id:
+          type: string
+        quote_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        realized_pnl:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        realized_pnl_excl_fees:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        rfq_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        subaccount_id:
+          type: integer
+          format: int64
+        timestamp:
+          type: integer
+          format: int64
+        trade_amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        trade_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        trade_id:
+          type: string
+        trade_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        tx_hash:
+          type:
+            - string
+            - 'null'
+    CancelReason:
+      type: string
+      enum:
+        - ''
+        - user_request
+        - mmp_trigger
+        - insufficient_margin
+        - signed_max_fee_too_low
+        - cancel_on_disconnect
+        - ioc_or_market_partial_fill
+        - session_key_deregistered
+        - subaccount_withdrawn
+        - compliance
+        - trigger_failed
+        - validation_failed
+        - algo_completed
+        - max_crossed_orders
+    OrderStatus:
+      type: string
+      enum:
+        - open
+        - filled
+        - rejected
+        - cancelled
+        - expired
+        - untriggered
+        - algo_active
+    BatchStatus:
+      description: >-
+        Batch lifecycle status — the single source of lifecycle truth for every
+        operation in the batch (individual ops carry no status of their own).
+        Each stage has a healthy variant and a corresponding `...Error` variant
+        meaning that stage failed. Serialized as the variant name (string) in
+        API responses.
+      type: string
+      enum:
+        - Batching
+        - Executing
+        - Da
+        - Proving
+        - Settling
+        - Settled
+        - BatchingError
+        - ExecutingError
+        - DaError
+        - ProvingError
+        - SettlingError
+        - SettledError
+    LiquidityRole:
+      type: string
+      enum:
+        - maker
+        - taker
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [Orderbook Trading](https://docs.derive.xyz/trading/order-types.md)
+- [Builder Fees on Derive](https://docs.derive.xyz/integrators/programs/builder-fees.md)
+- [Rate Limits for Integrators and Market Makers](https://docs.derive.xyz/integrators/trading/rate-limits.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

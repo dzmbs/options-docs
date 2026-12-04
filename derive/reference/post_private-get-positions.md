@@ -1,335 +1,280 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/get_positions
 
-# Get Positions
+> Returns the subaccount ID and the list of its active positions, including size, mark price, average price, unrealized and realized PnL, and Greeks where applicable, valued against live feed data at request time. A lighter alternative to get_subaccount when only positions are needed.
 
-Get active positions of a subaccount
-Required minimum session key permission level is `read_only`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/get_positions": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Get Positions",
-        "description": "Get active positions of a subaccount\nRequired minimum session key permission level is `read_only`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateGetPositionsResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateGetPositionsParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PositionResponseSchema": {
-        "required": [
-          "amount",
-          "amount_step",
-          "average_price",
-          "average_price_excl_fees",
-          "creation_timestamp",
-          "cumulative_funding",
-          "delta",
-          "gamma",
-          "index_price",
-          "initial_margin",
-          "instrument_name",
-          "instrument_type",
-          "leverage",
-          "liquidation_price",
-          "maintenance_margin",
-          "mark_price",
-          "mark_value",
-          "net_settlements",
-          "open_orders_margin",
-          "pending_funding",
-          "realized_pnl",
-          "realized_pnl_excl_fees",
-          "theta",
-          "total_fees",
-          "unrealized_pnl",
-          "unrealized_pnl_excl_fees",
-          "vega"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Position amount held by subaccount"
-          },
-          "amount_step": {
-            "title": "amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum amount step for the position"
-          },
-          "average_price": {
-            "title": "average_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average price of whole position"
-          },
-          "average_price_excl_fees": {
-            "title": "average_price_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average price of whole position excluding fees"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Timestamp of when the position was opened (in ms since Unix epoch)"
-          },
-          "cumulative_funding": {
-            "title": "cumulative_funding",
-            "type": "string",
-            "format": "decimal",
-            "description": "Cumulative funding for the position (only for perpetuals)."
-          },
-          "delta": {
-            "title": "delta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset delta (w.r.t. forward price for options, `1.0` for perps)"
-          },
-          "gamma": {
-            "title": "gamma",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset gamma (zero for non-options)"
-          },
-          "index_price": {
-            "title": "index_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current index (oracle) price for position's currency"
-          },
-          "initial_margin": {
-            "title": "initial_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD initial margin requirement for this position"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name (same as the base Asset name)"
-          },
-          "instrument_type": {
-            "title": "instrument_type",
-            "type": "string",
-            "enum": [
-              "erc20",
-              "option",
-              "perp"
-            ],
-            "description": "`erc20`, `option`, or `perp`"
-          },
-          "leverage": {
-            "title": "leverage",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Only for perps. Leverage of the position, defined as `abs(notional) / collateral net of options margin`",
-            "nullable": true
-          },
-          "liquidation_price": {
-            "title": "liquidation_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Index price at which position will be liquidated",
-            "nullable": true
-          },
-          "maintenance_margin": {
-            "title": "maintenance_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD maintenance margin requirement for this position"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current mark price for position's instrument"
-          },
-          "mark_value": {
-            "title": "mark_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD value of the position; this represents how much USD can be recieved by fully closing the position at the current oracle price"
-          },
-          "net_settlements": {
-            "title": "net_settlements",
-            "type": "string",
-            "format": "decimal",
-            "description": "Net amount of USD from position settlements that has been paid to the user's subaccount. This number is subtracted from the portfolio value for margin calculations purposes.<br />Positive values mean the user has recieved USD from settlements, or is awaiting settlement of USD losses. Negative values mean the user has paid USD for settlements, or is awaiting settlement of USD gains."
-          },
-          "open_orders_margin": {
-            "title": "open_orders_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD margin requirement for all open orders for this asset / instrument"
-          },
-          "pending_funding": {
-            "title": "pending_funding",
-            "type": "string",
-            "format": "decimal",
-            "description": "A portion of funding payments that has not yet been settled into cash balance (only for perpetuals). This number is added to the portfolio value for margin calculations purposes."
-          },
-          "realized_pnl": {
-            "title": "realized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized trading profit or loss of the position."
-          },
-          "realized_pnl_excl_fees": {
-            "title": "realized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized trading profit or loss of the position excluding fees"
-          },
-          "theta": {
-            "title": "theta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset theta (zero for non-options)"
-          },
-          "total_fees": {
-            "title": "total_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total fees paid for opening and changing the position"
-          },
-          "unrealized_pnl": {
-            "title": "unrealized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Unrealized trading profit or loss of the position."
-          },
-          "unrealized_pnl_excl_fees": {
-            "title": "unrealized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Unrealized trading profit or loss of the position excluding fees"
-          },
-          "vega": {
-            "title": "vega",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset vega (zero for non-options)"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetPositionsParamsSchema": {
-        "required": [
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount_id"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetPositionsResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateGetPositionsResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetPositionsResultSchema": {
-        "required": [
-          "positions",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "positions": {
-            "title": "positions",
-            "type": "array",
-            "description": "All active positions of subaccount",
-            "items": {
-              "$ref": "#/components/schemas/PositionResponseSchema"
-            }
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount_id"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/get_positions
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/get_positions:
+    post:
+      tags:
+        - Subaccounts
+      summary: private/get_positions
+      description: >-
+        Returns the subaccount ID and the list of its active positions,
+        including size, mark price, average price, unrealized and realized PnL,
+        and Greeks where applicable, valued against live feed data at request
+        time. A lighter alternative to get_subaccount when only positions are
+        needed.
+      operationId: private_get_positions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetPositionsRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateGetPositionsResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    GetPositionsRequest:
+      type: object
+      required:
+        - subaccount_id
+      properties:
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    PrivateGetPositionsResponse:
+      type: object
+      required:
+        - positions
+        - subaccount_id
+      properties:
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Position'
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    Position:
+      type: object
+      required:
+        - amount
+        - amount_step
+        - average_price
+        - average_price_excl_fees
+        - creation_timestamp
+        - cumulative_funding
+        - delta
+        - gamma
+        - index_price
+        - initial_margin
+        - instrument_name
+        - instrument_type
+        - maintenance_margin
+        - mark_price
+        - mark_value
+        - net_settlements
+        - open_orders_margin
+        - pending_funding
+        - realized_pnl
+        - realized_pnl_excl_fees
+        - theta
+        - total_fees
+        - unrealized_pnl
+        - unrealized_pnl_excl_fees
+        - vega
+      properties:
+        amount:
+          type: string
+        amount_step:
+          type: string
+        average_price:
+          type: string
+        average_price_excl_fees:
+          type: string
+        creation_timestamp:
+          type: integer
+          format: int64
+        cumulative_funding:
+          type: string
+        delta:
+          type: string
+        gamma:
+          type: string
+        index_price:
+          type: string
+        initial_margin:
+          type: string
+        instrument_name:
+          type: string
+        instrument_type:
+          $ref: '#/components/schemas/AssetType'
+        leverage:
+          type:
+            - string
+            - 'null'
+        liquidation_price:
+          type:
+            - string
+            - 'null'
+        maintenance_margin:
+          type: string
+        mark_price:
+          type: string
+        mark_value:
+          type: string
+        net_settlements:
+          type: string
+        open_orders_margin:
+          description: >-
+            Uses the same params as `initial_margin`: the manager's, even for a
+            subaccount with a delayed-liquidation override, unless
+            `public/margin_watch` asks for the override.
+          type: string
+        pending_funding:
+          type: string
+        realized_pnl:
+          type: string
+        realized_pnl_excl_fees:
+          type: string
+        theta:
+          type: string
+        total_fees:
+          type: string
+        unrealized_pnl:
+          type: string
+        unrealized_pnl_excl_fees:
+          type: string
+        vega:
+          type: string
+    AssetType:
+      description: 'Asset type of the instrument: `"option"`, `"perp"`, or `"erc20"`.'
+      type: string
+      enum:
+        - option
+        - perp
+        - erc20
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [Changelog](https://docs.derive.xyz/changelog.md)
+- [private/get_margin](https://docs.derive.xyz/api-reference/subaccounts/privateget_margin.md)
+- [private/get_subaccount](https://docs.derive.xyz/api-reference/subaccounts/privateget_subaccount.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

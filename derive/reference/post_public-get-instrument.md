@@ -1,394 +1,334 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_instrument
 
-# Get Instrument
+> Returns the full public definition of one instrument named by `instrument_name`: type, activation window and active status, tick size, min/max/step amounts, maker/taker/base fee rates, pro-rata matching parameters, base/quote currencies, and type-specific details (option, perp, or spot). Expired options remain queryable by `instrument_name`. Public endpoint.
 
-Get single instrument by asset name
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/public/get_instrument": {
-      "post": {
-        "tags": [
-          "Public"
-        ],
-        "summary": "Get Instrument",
-        "description": "Get single instrument by asset name",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicGetInstrumentResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicGetInstrumentParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "ERC20PublicDetailsSchema": {
-        "required": [
-          "decimals"
-        ],
-        "type": "object",
-        "properties": {
-          "borrow_index": {
-            "title": "borrow_index",
-            "type": "string",
-            "format": "decimal",
-            "default": "1",
-            "description": "Latest borrow index as per `CashAsset.sol` implementation"
-          },
-          "decimals": {
-            "title": "decimals",
-            "type": "integer",
-            "description": "Number of decimals of the underlying on-chain ERC20 token"
-          },
-          "supply_index": {
-            "title": "supply_index",
-            "type": "string",
-            "format": "decimal",
-            "default": "1",
-            "description": "Latest supply index as per `CashAsset.sol` implementation"
-          },
-          "underlying_erc20_address": {
-            "title": "underlying_erc20_address",
-            "type": "string",
-            "default": "",
-            "description": "Address of underlying on-chain ERC20 (not V2 asset)"
-          }
-        },
-        "additionalProperties": false
-      },
-      "OptionPublicDetailsSchema": {
-        "required": [
-          "expiry",
-          "index",
-          "option_type",
-          "strike"
-        ],
-        "type": "object",
-        "properties": {
-          "expiry": {
-            "title": "expiry",
-            "type": "integer",
-            "description": "Unix timestamp of expiry date (in seconds)"
-          },
-          "index": {
-            "title": "index",
-            "type": "string",
-            "description": "Underlying settlement price index"
-          },
-          "option_type": {
-            "title": "option_type",
-            "type": "string",
-            "enum": [
-              "C",
-              "P"
-            ]
-          },
-          "settlement_price": {
-            "title": "settlement_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Settlement price of the option",
-            "nullable": true
-          },
-          "strike": {
-            "title": "strike",
-            "type": "string",
-            "format": "decimal"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PerpPublicDetailsSchema": {
-        "required": [
-          "aggregate_funding",
-          "funding_rate",
-          "index",
-          "max_rate_per_hour",
-          "min_rate_per_hour",
-          "static_interest_rate"
-        ],
-        "type": "object",
-        "properties": {
-          "aggregate_funding": {
-            "title": "aggregate_funding",
-            "type": "string",
-            "format": "decimal",
-            "description": "Latest aggregated funding as per `PerpAsset.sol`"
-          },
-          "funding_rate": {
-            "title": "funding_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current hourly funding rate as per `PerpAsset.sol`"
-          },
-          "index": {
-            "title": "index",
-            "type": "string",
-            "description": "Underlying spot price index for funding rate"
-          },
-          "max_rate_per_hour": {
-            "title": "max_rate_per_hour",
-            "type": "string",
-            "format": "decimal",
-            "description": "Max rate per hour as per `PerpAsset.sol`"
-          },
-          "min_rate_per_hour": {
-            "title": "min_rate_per_hour",
-            "type": "string",
-            "format": "decimal",
-            "description": "Min rate per hour as per `PerpAsset.sol`"
-          },
-          "static_interest_rate": {
-            "title": "static_interest_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Static interest rate as per `PerpAsset.sol`"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetInstrumentParamsSchema": {
-        "required": [
-          "instrument_name"
-        ],
-        "type": "object",
-        "properties": {
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetInstrumentResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PublicGetInstrumentResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetInstrumentResultSchema": {
-        "required": [
-          "amount_step",
-          "base_asset_address",
-          "base_asset_sub_id",
-          "base_currency",
-          "base_fee",
-          "erc20_details",
-          "fifo_min_allocation",
-          "instrument_name",
-          "instrument_type",
-          "is_active",
-          "maker_fee_rate",
-          "maximum_amount",
-          "minimum_amount",
-          "option_details",
-          "perp_details",
-          "pro_rata_amount_step",
-          "pro_rata_fraction",
-          "quote_currency",
-          "scheduled_activation",
-          "scheduled_deactivation",
-          "taker_fee_rate",
-          "tick_size"
-        ],
-        "type": "object",
-        "properties": {
-          "amount_step": {
-            "title": "amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum valid increment of order amount"
-          },
-          "base_asset_address": {
-            "title": "base_asset_address",
-            "type": "string",
-            "description": "Blockchain address of the base asset"
-          },
-          "base_asset_sub_id": {
-            "title": "base_asset_sub_id",
-            "type": "string",
-            "description": "Sub ID of the specific base asset as defined in Asset.sol"
-          },
-          "base_currency": {
-            "title": "base_currency",
-            "type": "string",
-            "description": "Underlying currency of base asset (`ETH`, `BTC`, etc)"
-          },
-          "base_fee": {
-            "title": "base_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "$ base fee added to every taker order"
-          },
-          "erc20_details": {
-            "$ref": "#/components/schemas/ERC20PublicDetailsSchema",
-            "nullable": true
-          },
-          "fifo_min_allocation": {
-            "title": "fifo_min_allocation",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum number of contracts that get filled using FIFO. Actual number of contracts that gets filled by FIFO will be the max between this value and (1 - pro_rata_fraction) x order_amount, plus any size leftovers due to rounding."
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "instrument_type": {
-            "title": "instrument_type",
-            "type": "string",
-            "enum": [
-              "erc20",
-              "option",
-              "perp"
-            ],
-            "description": "`erc20`, `option`, or `perp`"
-          },
-          "is_active": {
-            "title": "is_active",
-            "type": "boolean",
-            "description": "If `True`: instrument is tradeable within `activation` and `deactivation` timestamps"
-          },
-          "maker_fee_rate": {
-            "title": "maker_fee_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percent of spot price fee rate for makers"
-          },
-          "mark_price_fee_rate_cap": {
-            "title": "mark_price_fee_rate_cap",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Percent of option price fee cap, e.g. 12.5%, null if not applicable",
-            "nullable": true
-          },
-          "maximum_amount": {
-            "title": "maximum_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Maximum valid amount of contracts / tokens per trade"
-          },
-          "minimum_amount": {
-            "title": "minimum_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum valid amount of contracts / tokens per trade"
-          },
-          "option_details": {
-            "$ref": "#/components/schemas/OptionPublicDetailsSchema",
-            "nullable": true
-          },
-          "perp_details": {
-            "$ref": "#/components/schemas/PerpPublicDetailsSchema",
-            "nullable": true
-          },
-          "pro_rata_amount_step": {
-            "title": "pro_rata_amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Pro-rata fill share of every order is rounded down to be a multiple of this number. Leftovers of the order due to rounding are filled FIFO."
-          },
-          "pro_rata_fraction": {
-            "title": "pro_rata_fraction",
-            "type": "string",
-            "format": "decimal",
-            "description": "Fraction of order that gets filled using pro-rata matching. If zero, the matching is full FIFO."
-          },
-          "quote_currency": {
-            "title": "quote_currency",
-            "type": "string",
-            "description": "Quote currency (`USD` for perps, `USDC` for options)"
-          },
-          "scheduled_activation": {
-            "title": "scheduled_activation",
-            "type": "integer",
-            "description": "Timestamp at which became or will become active (if applicable)"
-          },
-          "scheduled_deactivation": {
-            "title": "scheduled_deactivation",
-            "type": "integer",
-            "description": "Scheduled deactivation time for instrument (if applicable)"
-          },
-          "taker_fee_rate": {
-            "title": "taker_fee_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percent of spot price fee rate for takers"
-          },
-          "tick_size": {
-            "title": "tick_size",
-            "type": "string",
-            "format": "decimal",
-            "description": "Tick size of the instrument, i.e. minimum price increment"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /public/get_instrument
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_instrument:
+    post:
+      tags:
+        - Market Data
+      summary: public/get_instrument
+      description: >-
+        Returns the full public definition of one instrument named by
+        `instrument_name`: type, activation window and active status, tick size,
+        min/max/step amounts, maker/taker/base fee rates, pro-rata matching
+        parameters, base/quote currencies, and type-specific details (option,
+        perp, or spot). Expired options remain queryable by `instrument_name`.
+        Public endpoint.
+      operationId: public_get_instrument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetInstrumentRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instrument'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetInstrumentRequest:
+      type: object
+      required:
+        - instrument_name
+      properties:
+        instrument_name:
+          type: string
+    Instrument:
+      type: object
+      required:
+        - amount_step
+        - base_asset_address
+        - base_asset_sub_id
+        - base_currency
+        - base_fee
+        - fifo_min_allocation
+        - instrument_name
+        - instrument_type
+        - is_active
+        - maker_fee_rate
+        - maximum_amount
+        - minimum_amount
+        - pro_rata_amount_step
+        - pro_rata_fraction
+        - quote_currency
+        - risk_universe_id
+        - scheduled_activation
+        - scheduled_deactivation
+        - taker_fee_rate
+        - tick_size
+      properties:
+        amount_step:
+          type: string
+        base_asset_address:
+          description: >-
+            The traded asset's contract address — word 0 (`asset`) of the order
+            action `data`. Use this (not `erc20_details`) when signing an order.
+          type: string
+        base_asset_sub_id:
+          description: >-
+            The traded asset's sub-id — word 1 (`subId`) of the order action
+            `data`. Decimal string; `"0"` for perps and spot.
+          type: string
+        base_currency:
+          type: string
+        base_fee:
+          type: string
+        erc20_details:
+          anyOf:
+            - $ref: '#/components/schemas/SpotPublicDetails'
+            - type: 'null'
+        fifo_min_allocation:
+          type: string
+        instrument_name:
+          type: string
+        instrument_type:
+          $ref: '#/components/schemas/AssetType'
+        is_active:
+          type: boolean
+        maker_fee_rate:
+          type: string
+        mark_price_fee_rate_cap:
+          type:
+            - string
+            - 'null'
+        maximum_amount:
+          type: string
+        minimum_amount:
+          type: string
+        option_details:
+          anyOf:
+            - $ref: '#/components/schemas/OptionDetails'
+            - type: 'null'
+        perp_details:
+          anyOf:
+            - $ref: '#/components/schemas/PerpDetails'
+            - type: 'null'
+        pro_rata_amount_step:
+          type: string
+        pro_rata_fraction:
+          type: string
+        quote_currency:
+          type: string
+        risk_universe_id:
+          description: Only subaccounts in this risk universe can trade the instrument.
+          type: integer
+          format: uint32
+          minimum: 0
+        scheduled_activation:
+          type: integer
+          format: int64
+        scheduled_deactivation:
+          type: integer
+          format: int64
+        taker_fee_rate:
+          type: string
+        tick_size:
+          type: string
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    SpotPublicDetails:
+      type: object
+      required:
+        - borrow_index
+        - decimals
+        - supply_index
+        - underlying_erc20_address
+      properties:
+        borrow_index:
+          type: string
+        decimals:
+          type: integer
+          format: uint8
+          minimum: 0
+        supply_index:
+          type: string
+        underlying_erc20_address:
+          type: string
+    AssetType:
+      description: 'Asset type of the instrument: `"option"`, `"perp"`, or `"erc20"`.'
+      type: string
+      enum:
+        - option
+        - perp
+        - erc20
+    OptionDetails:
+      type: object
+      required:
+        - expiry
+        - index
+        - option_type
+        - strike
+      properties:
+        expiry:
+          type: integer
+          format: uint64
+          minimum: 0
+        index:
+          type: string
+        option_type:
+          type: string
+        settlement_price:
+          type:
+            - string
+            - 'null'
+        strike:
+          type: string
+    PerpDetails:
+      type: object
+      required:
+        - aggregate_funding
+        - funding_rate
+        - index
+        - max_rate_per_hour
+        - min_rate_per_hour
+      properties:
+        aggregate_funding:
+          type: string
+        funding_rate:
+          type: string
+        index:
+          type: string
+        max_rate_per_hour:
+          type: string
+        min_rate_per_hour:
+          type: string
+        srm_perp_margin_requirements:
+          description: >-
+            Null when no SRM in the instrument's risk universe prices its
+            currency.
+          anyOf:
+            - $ref: '#/components/schemas/SrmPerpMarginRequirements'
+            - type: 'null'
+    SrmPerpMarginRequirements:
+      description: >-
+        The SRM's perp margin rates for one `(currency, risk universe)`, and the
+        leverage they imply.
+
+
+        PMRM purposefully does not have a mirror struct as the leverage depends
+        heavily on the composition of the portfolio.
+      type: object
+      required:
+        - im_perp_req
+        - max_leverage
+        - mm_perp_req
+      properties:
+        im_perp_req:
+          description: Initial margin rate, as a fraction of perp notional.
+          type: string
+        max_leverage:
+          description: >-
+            `1 / im_perp_req`, rounded to 2 decimals. A zero `im_perp_req`
+            scales the perp market out. It reports `"0"` here, not unbounded
+            leverage.
+          type: string
+        mm_perp_req:
+          description: Maintenance margin rate, as a fraction of perp notional.
+          type: string
+
+````
+
+## Related topics
+
+- [public/get_all_instruments](https://docs.derive.xyz/api-reference/market-data/publicget_all_instruments.md)
+- [Instrument Names](https://docs.derive.xyz/trading/instrument-names.md)
+- [Changelog](https://docs.derive.xyz/changelog.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

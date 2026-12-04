@@ -1,602 +1,303 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_ticker
 
-# Get Ticker
+> Returns the latest ticker snapshot for a single instrument named by `instrument_name`. The payload matches the data of a `ticker_slim.{instrument}.{interval}` subscription update (mark/index prices, best bid/ask, sizes, greeks, and related fields). Returns an error if no ticker is available. Public endpoint.
 
-Get ticker information (best bid / ask, instrument contraints, fees info, etc.) for a single instrument<br /><br />DEPRECATION NOTICE: This RPC is deprecated in favor of `get_tickers` on Dec 1, 2025.
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/public/get_ticker": {
-      "post": {
-        "tags": [
-          "Public"
-        ],
-        "summary": "Get Ticker",
-        "description": "Get ticker information (best bid / ask, instrument contraints, fees info, etc.) for a single instrument<br /><br />DEPRECATION NOTICE: This RPC is deprecated in favor of `get_tickers` on Dec 1, 2025.",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicGetTickerResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicGetTickerParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "ERC20PublicDetailsSchema": {
-        "required": [
-          "decimals"
-        ],
-        "type": "object",
-        "properties": {
-          "borrow_index": {
-            "title": "borrow_index",
-            "type": "string",
-            "format": "decimal",
-            "default": "1",
-            "description": "Latest borrow index as per `CashAsset.sol` implementation"
-          },
-          "decimals": {
-            "title": "decimals",
-            "type": "integer",
-            "description": "Number of decimals of the underlying on-chain ERC20 token"
-          },
-          "supply_index": {
-            "title": "supply_index",
-            "type": "string",
-            "format": "decimal",
-            "default": "1",
-            "description": "Latest supply index as per `CashAsset.sol` implementation"
-          },
-          "underlying_erc20_address": {
-            "title": "underlying_erc20_address",
-            "type": "string",
-            "default": "",
-            "description": "Address of underlying on-chain ERC20 (not V2 asset)"
-          }
-        },
-        "additionalProperties": false
-      },
-      "OptionPublicDetailsSchema": {
-        "required": [
-          "expiry",
-          "index",
-          "option_type",
-          "strike"
-        ],
-        "type": "object",
-        "properties": {
-          "expiry": {
-            "title": "expiry",
-            "type": "integer",
-            "description": "Unix timestamp of expiry date (in seconds)"
-          },
-          "index": {
-            "title": "index",
-            "type": "string",
-            "description": "Underlying settlement price index"
-          },
-          "option_type": {
-            "title": "option_type",
-            "type": "string",
-            "enum": [
-              "C",
-              "P"
-            ]
-          },
-          "settlement_price": {
-            "title": "settlement_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Settlement price of the option",
-            "nullable": true
-          },
-          "strike": {
-            "title": "strike",
-            "type": "string",
-            "format": "decimal"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PerpPublicDetailsSchema": {
-        "required": [
-          "aggregate_funding",
-          "funding_rate",
-          "index",
-          "max_rate_per_hour",
-          "min_rate_per_hour",
-          "static_interest_rate"
-        ],
-        "type": "object",
-        "properties": {
-          "aggregate_funding": {
-            "title": "aggregate_funding",
-            "type": "string",
-            "format": "decimal",
-            "description": "Latest aggregated funding as per `PerpAsset.sol`"
-          },
-          "funding_rate": {
-            "title": "funding_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current hourly funding rate as per `PerpAsset.sol`"
-          },
-          "index": {
-            "title": "index",
-            "type": "string",
-            "description": "Underlying spot price index for funding rate"
-          },
-          "max_rate_per_hour": {
-            "title": "max_rate_per_hour",
-            "type": "string",
-            "format": "decimal",
-            "description": "Max rate per hour as per `PerpAsset.sol`"
-          },
-          "min_rate_per_hour": {
-            "title": "min_rate_per_hour",
-            "type": "string",
-            "format": "decimal",
-            "description": "Min rate per hour as per `PerpAsset.sol`"
-          },
-          "static_interest_rate": {
-            "title": "static_interest_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Static interest rate as per `PerpAsset.sol`"
-          }
-        },
-        "additionalProperties": false
-      },
-      "OpenInterestStatsSchema": {
-        "required": [
-          "current_open_interest",
-          "interest_cap"
-        ],
-        "type": "object",
-        "properties": {
-          "current_open_interest": {
-            "title": "current_open_interest",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current open interest for the margin type"
-          },
-          "interest_cap": {
-            "title": "interest_cap",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total open interest cap"
-          },
-          "manager_currency": {
-            "title": "manager_currency",
-            "type": "string",
-            "default": null,
-            "description": "Currency of the manager (only applies to Portfolio Margin)",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetTickerParamsSchema": {
-        "required": [
-          "instrument_name"
-        ],
-        "type": "object",
-        "properties": {
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetTickerResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PublicGetTickerResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetTickerResultSchema": {
-        "required": [
-          "amount_step",
-          "base_asset_address",
-          "base_asset_sub_id",
-          "base_currency",
-          "base_fee",
-          "best_ask_amount",
-          "best_ask_price",
-          "best_bid_amount",
-          "best_bid_price",
-          "erc20_details",
-          "fifo_min_allocation",
-          "five_percent_ask_depth",
-          "five_percent_bid_depth",
-          "index_price",
-          "instrument_name",
-          "instrument_type",
-          "is_active",
-          "maker_fee_rate",
-          "mark_price",
-          "max_price",
-          "maximum_amount",
-          "min_price",
-          "minimum_amount",
-          "open_interest",
-          "option_details",
-          "option_pricing",
-          "perp_details",
-          "pro_rata_amount_step",
-          "pro_rata_fraction",
-          "quote_currency",
-          "scheduled_activation",
-          "scheduled_deactivation",
-          "taker_fee_rate",
-          "tick_size",
-          "timestamp"
-        ],
-        "type": "object",
-        "properties": {
-          "amount_step": {
-            "title": "amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum valid increment of order amount"
-          },
-          "base_asset_address": {
-            "title": "base_asset_address",
-            "type": "string",
-            "description": "Blockchain address of the base asset"
-          },
-          "base_asset_sub_id": {
-            "title": "base_asset_sub_id",
-            "type": "string",
-            "description": "Sub ID of the specific base asset as defined in Asset.sol"
-          },
-          "base_currency": {
-            "title": "base_currency",
-            "type": "string",
-            "description": "Underlying currency of base asset (`ETH`, `BTC`, etc)"
-          },
-          "base_fee": {
-            "title": "base_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "$ base fee added to every taker order"
-          },
-          "best_ask_amount": {
-            "title": "best_ask_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount of contracts / tokens available at best ask price"
-          },
-          "best_ask_price": {
-            "title": "best_ask_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Best ask price"
-          },
-          "best_bid_amount": {
-            "title": "best_bid_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount of contracts / tokens available at best bid price"
-          },
-          "best_bid_price": {
-            "title": "best_bid_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Best bid price"
-          },
-          "erc20_details": {
-            "$ref": "#/components/schemas/ERC20PublicDetailsSchema",
-            "nullable": true
-          },
-          "fifo_min_allocation": {
-            "title": "fifo_min_allocation",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum number of contracts that get filled using FIFO. Actual number of contracts that gets filled by FIFO will be the max between this value and (1 - pro_rata_fraction) x order_amount, plus any size leftovers due to rounding."
-          },
-          "five_percent_ask_depth": {
-            "title": "five_percent_ask_depth",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total amount of contracts / tokens available at 5 percent above best ask price"
-          },
-          "five_percent_bid_depth": {
-            "title": "five_percent_bid_depth",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total amount of contracts / tokens available at 5 percent below best bid price"
-          },
-          "index_price": {
-            "title": "index_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Index price"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "instrument_type": {
-            "title": "instrument_type",
-            "type": "string",
-            "enum": [
-              "erc20",
-              "option",
-              "perp"
-            ],
-            "description": "`erc20`, `option`, or `perp`"
-          },
-          "is_active": {
-            "title": "is_active",
-            "type": "boolean",
-            "description": "If `True`: instrument is tradeable within `activation` and `deactivation` timestamps"
-          },
-          "maker_fee_rate": {
-            "title": "maker_fee_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percent of spot price fee rate for makers"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Mark price"
-          },
-          "mark_price_fee_rate_cap": {
-            "title": "mark_price_fee_rate_cap",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Percent of option price fee cap, e.g. 12.5%, null if not applicable",
-            "nullable": true
-          },
-          "max_price": {
-            "title": "max_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Maximum price at which an agressive buyer can be matched. Any portion of a market order that would execute above this price will be cancelled. A limit buy order with limit price above this value is treated as post only (i.e. it will be rejected if it would cross any existing resting order)."
-          },
-          "maximum_amount": {
-            "title": "maximum_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Maximum valid amount of contracts / tokens per trade"
-          },
-          "min_price": {
-            "title": "min_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum price at which an agressive seller can be matched. Any portion of a market order that would execute below this price will be cancelled. A limit sell order with limit price below this value is treated as post only (i.e. it will be rejected if it would cross any existing resting order)."
-          },
-          "minimum_amount": {
-            "title": "minimum_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum valid amount of contracts / tokens per trade"
-          },
-          "open_interest": {
-            "title": "open_interest",
-            "type": "object",
-            "description": "Margin type of subaccount (`PM` (Portfolio Margin), `PM2` (Portfolio Margin 2), or `SM` (Standard Margin)) -> (current open interest, open interest cap, manager currency)",
-            "additionalProperties": {
-              "title": "open_interest",
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/OpenInterestStatsSchema"
-              }
-            }
-          },
-          "option_details": {
-            "$ref": "#/components/schemas/OptionPublicDetailsSchema",
-            "nullable": true
-          },
-          "option_pricing": {
-            "$ref": "#/components/schemas/OptionPricingSchema",
-            "nullable": true
-          },
-          "perp_details": {
-            "$ref": "#/components/schemas/PerpPublicDetailsSchema",
-            "nullable": true
-          },
-          "pro_rata_amount_step": {
-            "title": "pro_rata_amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Pro-rata fill share of every order is rounded down to be a multiple of this number. Leftovers of the order due to rounding are filled FIFO."
-          },
-          "pro_rata_fraction": {
-            "title": "pro_rata_fraction",
-            "type": "string",
-            "format": "decimal",
-            "description": "Fraction of order that gets filled using pro-rata matching. If zero, the matching is full FIFO."
-          },
-          "quote_currency": {
-            "title": "quote_currency",
-            "type": "string",
-            "description": "Quote currency (`USD` for perps, `USDC` for options)"
-          },
-          "scheduled_activation": {
-            "title": "scheduled_activation",
-            "type": "integer",
-            "description": "Timestamp at which became or will become active (if applicable)"
-          },
-          "scheduled_deactivation": {
-            "title": "scheduled_deactivation",
-            "type": "integer",
-            "description": "Scheduled deactivation time for instrument (if applicable)"
-          },
-          "taker_fee_rate": {
-            "title": "taker_fee_rate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percent of spot price fee rate for takers"
-          },
-          "tick_size": {
-            "title": "tick_size",
-            "type": "string",
-            "format": "decimal",
-            "description": "Tick size of the instrument, i.e. minimum price increment"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "Timestamp of the ticker feed snapshot"
-          }
-        },
-        "additionalProperties": false
-      },
-      "OptionPricingSchema": {
-        "required": [
-          "ask_iv",
-          "bid_iv",
-          "delta",
-          "discount_factor",
-          "forward_price",
-          "gamma",
-          "iv",
-          "mark_price",
-          "rho",
-          "theta",
-          "vega"
-        ],
-        "type": "object",
-        "properties": {
-          "ask_iv": {
-            "title": "ask_iv",
-            "type": "string",
-            "format": "decimal",
-            "description": "Implied volatility of the current best ask"
-          },
-          "bid_iv": {
-            "title": "bid_iv",
-            "type": "string",
-            "format": "decimal",
-            "description": "Implied volatility of the current best bid"
-          },
-          "delta": {
-            "title": "delta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Delta of the option"
-          },
-          "discount_factor": {
-            "title": "discount_factor",
-            "type": "string",
-            "format": "decimal",
-            "description": "Discount factor used to calculate option premium"
-          },
-          "forward_price": {
-            "title": "forward_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Forward price used to calculate option premium"
-          },
-          "gamma": {
-            "title": "gamma",
-            "type": "string",
-            "format": "decimal",
-            "description": "Gamma of the option"
-          },
-          "iv": {
-            "title": "iv",
-            "type": "string",
-            "format": "decimal",
-            "description": "Implied volatility of the option"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Mark price of the option"
-          },
-          "rho": {
-            "title": "rho",
-            "type": "string",
-            "format": "decimal",
-            "description": "Rho of the option"
-          },
-          "theta": {
-            "title": "theta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Theta of the option"
-          },
-          "vega": {
-            "title": "vega",
-            "type": "string",
-            "format": "decimal",
-            "description": "Vega of the option"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /public/get_ticker
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_ticker:
+    post:
+      tags:
+        - Market Data
+      summary: public/get_ticker
+      description: >-
+        Returns the latest ticker snapshot for a single instrument named by
+        `instrument_name`. The payload matches the data of a
+        `ticker_slim.{instrument}.{interval}` subscription update (mark/index
+        prices, best bid/ask, sizes, greeks, and related fields). Returns an
+        error if no ticker is available. Public endpoint.
+      operationId: public_get_ticker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetTickerRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TickerSlimSnapshot'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetTickerRequest:
+      type: object
+      required:
+        - instrument_name
+      properties:
+        instrument_name:
+          type: string
+    TickerSlimSnapshot:
+      type: object
+      required:
+        - A
+        - B
+        - I
+        - M
+        - a
+        - b
+        - maxp
+        - minp
+        - stats
+        - t
+      properties:
+        A:
+          description: Amount of contracts / tokens available at the best ask price.
+          type: string
+        B:
+          description: Amount of contracts / tokens available at the best bid price.
+          type: string
+        I:
+          description: Index price.
+          type: string
+        M:
+          description: Mark price.
+          type: string
+        a:
+          description: Best ask price.
+          type: string
+        b:
+          description: Best bid price.
+          type: string
+        f:
+          description: Current hourly funding rate (perpetuals only; `null` otherwise).
+          type:
+            - string
+            - 'null'
+        maxp:
+          description: >-
+            Maximum price at which an aggressive buyer can be matched. Any
+            portion of a market order that would execute above this price is
+            cancelled. A limit buy order with limit price above this value is
+            treated as post only (i.e. it is rejected if it would cross any
+            existing resting order).
+          type: string
+        minp:
+          description: >-
+            Minimum price at which an aggressive seller can be matched. Any
+            portion of a market order that would execute below this price is
+            cancelled. A limit sell order with limit price below this value is
+            treated as post only (i.e. it is rejected if it would cross any
+            existing resting order).
+          type: string
+        option_pricing:
+          description: Option greeks and implied vols (options only; `null` otherwise).
+          anyOf:
+            - $ref: '#/components/schemas/OptionPricing'
+            - type: 'null'
+        stats:
+          $ref: '#/components/schemas/DailyTradingStatistics'
+          description: Trailing 24-hour trading statistics.
+        t:
+          description: Snapshot creation timestamp, in milliseconds since the Unix epoch.
+          type: integer
+          format: int64
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    OptionPricing:
+      type: object
+      required:
+        - ai
+        - bi
+        - d
+        - df
+        - f
+        - g
+        - i
+        - m
+        - r
+        - t
+        - v
+      properties:
+        ai:
+          description: Implied volatility of the current best ask.
+          type: string
+        bi:
+          description: Implied volatility of the current best bid.
+          type: string
+        d:
+          description: Delta of the option.
+          type: string
+        df:
+          description: Discount factor used to calculate the option premium.
+          type: string
+        f:
+          description: Forward price used to calculate the option premium.
+          type: string
+        g:
+          description: Gamma of the option.
+          type: string
+        i:
+          description: Implied volatility of the option.
+          type: string
+        m:
+          description: Mark price of the option.
+          type: string
+        r:
+          description: Rho of the option.
+          type: string
+        t:
+          description: Theta of the option.
+          type: string
+        v:
+          description: Vega of the option.
+          type: string
+    DailyTradingStatistics:
+      type: object
+      required:
+        - c
+        - h
+        - l
+        - 'n'
+        - oi
+        - p
+        - pr
+        - v
+      properties:
+        c:
+          description: Number of contracts traded during last 24 hours
+          type: string
+          format: decimal
+        h:
+          description: Highest trade price during last 24h
+          type: string
+          format: decimal
+        l:
+          description: Lowest trade price during last 24h
+          type: string
+          format: decimal
+        'n':
+          description: Number of trades during last 24h
+          type: integer
+          format: uint64
+          minimum: 0
+        oi:
+          description: Current total open interest
+          type: string
+          format: decimal
+        p:
+          description: >-
+            Options: 24hr percent change in premium; Perps: 24hr percent change
+            in mark price
+          type: string
+          format: decimal
+        pr:
+          description: Premium volume traded during last 24 hours
+          type: string
+          format: decimal
+        v:
+          description: Notional volume traded during last 24 hours
+          type: string
+          format: decimal
+
+````
+
+## Related topics
+
+- [public/get_tickers](https://docs.derive.xyz/api-reference/market-data/publicget_tickers.md)
+- [Migration skill for your coding agent](https://docs.derive.xyz/migrating/breaking-changes.md)
+- [Subscriptions](https://docs.derive.xyz/subscriptions.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

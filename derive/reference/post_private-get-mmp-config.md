@@ -1,179 +1,209 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/get_mmp_config
 
-# Get Mmp Config
+> Returns the market maker protection (MMP) settings for a subaccount, optionally filtered to a single currency. Each entry reports the amount and delta limits (as decimal strings), the rolling interval and freeze duration (in milliseconds), and the current freeze state, including whether MMP is currently frozen and the timestamp at which it unfreezes.
 
-Get the current mmp config for a subaccount (optionally filtered by currency)
-Required minimum session key permission level is `read_only`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/get_mmp_config": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Get Mmp Config",
-        "description": "Get the current mmp config for a subaccount (optionally filtered by currency)\nRequired minimum session key permission level is `read_only`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateGetMmpConfigResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateGetMmpConfigParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PrivateGetMmpConfigParamsSchema": {
-        "required": [
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "default": null,
-            "description": "Currency to get the config for. If not provided, returns all configs for the subaccount",
-            "nullable": true
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount_id for which to get the config"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetMmpConfigResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "title": "result",
-            "type": "array",
-            "description": "",
-            "items": {
-              "$ref": "#/components/schemas/MMPConfigResultSchema"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "MMPConfigResultSchema": {
-        "required": [
-          "currency",
-          "is_frozen",
-          "mmp_frozen_time",
-          "mmp_interval",
-          "mmp_unfreeze_time",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "Currency of this mmp config"
-          },
-          "is_frozen": {
-            "title": "is_frozen",
-            "type": "boolean",
-            "description": "Whether the subaccount is currently frozen"
-          },
-          "mmp_amount_limit": {
-            "title": "mmp_amount_limit",
-            "type": "string",
-            "format": "decimal",
-            "default": "0",
-            "description": "Maximum total order amount that can be traded within the mmp_interval across all instruments of the provided currency. The amounts are not netted, so a filled bid of 1 and a filled ask of 2 would count as 3.<br />Default: 0 (no limit)"
-          },
-          "mmp_delta_limit": {
-            "title": "mmp_delta_limit",
-            "type": "string",
-            "format": "decimal",
-            "default": "0",
-            "description": "Maximum total delta that can be traded within the mmp_interval across all instruments of the provided currency. This quantity is netted, so a filled order with +1 delta and a filled order with -2 delta would count as -1<br />Default: 0 (no limit)"
-          },
-          "mmp_frozen_time": {
-            "title": "mmp_frozen_time",
-            "type": "integer",
-            "description": "Time interval in ms setting how long the subaccount is frozen after an mmp trigger, if 0 then a manual reset would be required via private/reset_mmp"
-          },
-          "mmp_interval": {
-            "title": "mmp_interval",
-            "type": "integer",
-            "description": "Time interval in ms over which the limits are monotored, if 0 then mmp is disabled"
-          },
-          "mmp_unfreeze_time": {
-            "title": "mmp_unfreeze_time",
-            "type": "integer",
-            "description": "Timestamp in ms after which the subaccount will be unfrozen"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount_id for which to set the config"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/get_mmp_config
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/get_mmp_config:
+    post:
+      tags:
+        - Market Maker Protection
+      summary: private/get_mmp_config
+      description: >-
+        Returns the market maker protection (MMP) settings for a subaccount,
+        optionally filtered to a single currency. Each entry reports the amount
+        and delta limits (as decimal strings), the rolling interval and freeze
+        duration (in milliseconds), and the current freeze state, including
+        whether MMP is currently frozen and the timestamp at which it unfreezes.
+      operationId: private_get_mmp_config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MmpScopeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MmpConfigResult'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    MmpScopeRequest:
+      type: object
+      required:
+        - subaccount_id
+      properties:
+        currency:
+          default: null
+          type:
+            - string
+            - 'null'
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    MmpConfigResult:
+      type: object
+      required:
+        - currency
+        - is_frozen
+        - mmp_amount_limit
+        - mmp_delta_limit
+        - mmp_frozen_time
+        - mmp_interval
+        - mmp_unfreeze_time
+        - subaccount_id
+      properties:
+        currency:
+          type: string
+        is_frozen:
+          type: boolean
+        mmp_amount_limit:
+          type: string
+        mmp_delta_limit:
+          type: string
+        mmp_frozen_time:
+          type: integer
+          format: uint64
+          minimum: 0
+        mmp_interval:
+          type: integer
+          format: uint64
+          minimum: 0
+        mmp_unfreeze_time:
+          type: integer
+          format: int64
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [Market Maker Protection](https://docs.derive.xyz/trading/market-maker-protection.md)
+- [private/set_mmp_config](https://docs.derive.xyz/api-reference/market-maker-protection/privateset_mmp_config.md)
+- [private/get_vault_shares](https://docs.derive.xyz/api-reference/vault-shareholders/privateget_vault_shares.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

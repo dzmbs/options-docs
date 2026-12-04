@@ -1,916 +1,706 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/get_all_portfolios
 
-# Get All Portfolios
+> Returns the complete portfolio (same shape as get_subaccount) for every subaccount owned by the given wallet, including valuations, margin figures, open orders, positions, and collaterals. If an individual subaccount's portfolio cannot be built, it is returned as a placeholder entry with failed_to_fetch set to true rather than failing the whole request.
 
-Get all portfolios of a wallet
-Required minimum session key permission level is `read_only`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/get_all_portfolios": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Get All Portfolios",
-        "description": "Get all portfolios of a wallet\nRequired minimum session key permission level is `read_only`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateGetAllPortfoliosResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateGetAllPortfoliosParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "OrderResponseSchema": {
-        "required": [
-          "amount",
-          "average_price",
-          "cancel_reason",
-          "creation_timestamp",
-          "direction",
-          "filled_amount",
-          "instrument_name",
-          "is_transfer",
-          "label",
-          "last_update_timestamp",
-          "limit_price",
-          "max_fee",
-          "mmp",
-          "nonce",
-          "order_fee",
-          "order_id",
-          "order_status",
-          "order_type",
-          "quote_id",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "subaccount_id",
-          "time_in_force"
-        ],
-        "type": "object",
-        "properties": {
-          "algo_duration_sec": {
-            "title": "algo_duration_sec",
-            "type": "integer",
-            "default": null,
-            "description": "Total execution window in seconds",
-            "nullable": true
-          },
-          "algo_num_slices": {
-            "title": "algo_num_slices",
-            "type": "integer",
-            "default": null,
-            "description": "Number of child executions",
-            "nullable": true
-          },
-          "algo_slices_completed": {
-            "title": "algo_slices_completed",
-            "type": "integer",
-            "default": null,
-            "description": "Number of slices executed so far",
-            "nullable": true
-          },
-          "algo_type": {
-            "title": "algo_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "twap"
-            ],
-            "description": "Algo order type (twap or vwap)",
-            "nullable": true
-          },
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Order amount in units of the base"
-          },
-          "average_price": {
-            "title": "average_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average fill price"
-          },
-          "cancel_reason": {
-            "title": "cancel_reason",
-            "type": "string",
-            "enum": [
-              "",
-              "user_request",
-              "mmp_trigger",
-              "insufficient_margin",
-              "signed_max_fee_too_low",
-              "cancel_on_disconnect",
-              "ioc_or_market_partial_fill",
-              "session_key_deregistered",
-              "subaccount_withdrawn",
-              "compliance",
-              "trigger_failed",
-              "validation_failed",
-              "algo_completed"
-            ],
-            "description": "If cancelled, reason behind order cancellation"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Creation timestamp (in ms since Unix epoch)"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Order direction"
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "default": "0",
-            "description": "(Optional) Extra fee in USDC added to the total final fee paid by user (must be between 0.000001 and 1,000 USDC).",
-            "nullable": true
-          },
-          "filled_amount": {
-            "title": "filled_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total filled amount for the order"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "is_transfer": {
-            "title": "is_transfer",
-            "type": "boolean",
-            "description": "Whether the order was generated through `private/transfer_position`"
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "description": "Optional user-defined label for the order"
-          },
-          "last_update_timestamp": {
-            "title": "last_update_timestamp",
-            "type": "integer",
-            "description": "Last update timestamp (in ms since Unix epoch)"
-          },
-          "limit_price": {
-            "title": "limit_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Limit price in quote currency"
-          },
-          "max_fee": {
-            "title": "max_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Max fee PER contract, denominated in USDC.Max fee must be > 2 x max(taker_fee, maker_fee) x spot_price + extra_fee / amount.If the order crosses the book, it must be >= 2 x max(taker_fee, maker_fee) x spot_price + base_fee / fill_amount + extra_fee / amount.Note, in this calculation, regardless of the account taker / maker fees, the standard taker / maker fees are used."
-          },
-          "mmp": {
-            "title": "mmp",
-            "type": "boolean",
-            "description": "Whether the order is tagged for market maker protections"
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Unique nonce defined as (UTC_timestamp in ms)(random_number_up_to_3_digits) (e.g. 1695836058725001, where 001 is the random number)"
-          },
-          "order_fee": {
-            "title": "order_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Order fee paid so far"
-          },
-          "order_id": {
-            "title": "order_id",
-            "type": "string",
-            "description": "Order ID"
-          },
-          "order_status": {
-            "title": "order_status",
-            "type": "string",
-            "enum": [
-              "open",
-              "filled",
-              "cancelled",
-              "expired",
-              "untriggered",
-              "algo_active"
-            ],
-            "description": "Order status"
-          },
-          "order_type": {
-            "title": "order_type",
-            "type": "string",
-            "enum": [
-              "limit",
-              "market"
-            ],
-            "description": "Order type"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Quote ID if the trade was executed via RFQ",
-            "nullable": true
-          },
-          "replaced_order_id": {
-            "title": "replaced_order_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "If replaced, ID of the order that was replaced",
-            "nullable": true
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the order"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Signature expiry timestamp"
-          },
-          "signed_limit_price": {
-            "title": "signed_limit_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "The original limit price that the user signed. Only set when the order was adjusted (i.e., for post-only orders with reject_post_only=false that would have crossed). Used for on-chain submission.",
-            "nullable": true
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Owner wallet address or registered session key that signed order"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "time_in_force": {
-            "title": "time_in_force",
-            "type": "string",
-            "enum": [
-              "gtc",
-              "post_only",
-              "fok",
-              "ioc"
-            ],
-            "description": "Time in force"
-          },
-          "trigger_price": {
-            "title": "trigger_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "(Required for trigger orders) Index or Market price to trigger order at",
-            "nullable": true
-          },
-          "trigger_price_type": {
-            "title": "trigger_price_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "mark",
-              "index"
-            ],
-            "description": "(Required for trigger orders) Trigger with Index or Mark Price",
-            "nullable": true
-          },
-          "trigger_reject_message": {
-            "title": "trigger_reject_message",
-            "type": "string",
-            "default": null,
-            "description": "(Required for trigger orders) Error message if error occured during trigger",
-            "nullable": true
-          },
-          "trigger_type": {
-            "title": "trigger_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "stoploss",
-              "takeprofit"
-            ],
-            "description": "(Required for trigger orders) Stop-loss or Take-profit.",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetAllPortfoliosParamsSchema": {
-        "required": [
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Wallet address"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetAllPortfoliosResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "title": "result",
-            "type": "array",
-            "description": "",
-            "items": {
-              "$ref": "#/components/schemas/PrivateGetSubaccountResultSchema"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateGetSubaccountResultSchema": {
-        "required": [
-          "collaterals",
-          "collaterals_initial_margin",
-          "collaterals_maintenance_margin",
-          "collaterals_value",
-          "currency",
-          "initial_margin",
-          "is_under_liquidation",
-          "label",
-          "maintenance_margin",
-          "margin_type",
-          "open_orders",
-          "open_orders_margin",
-          "positions",
-          "positions_initial_margin",
-          "positions_maintenance_margin",
-          "positions_value",
-          "projected_margin_change",
-          "subaccount_id",
-          "subaccount_value"
-        ],
-        "type": "object",
-        "properties": {
-          "collaterals": {
-            "title": "collaterals",
-            "type": "array",
-            "description": "All collaterals that count towards margin of subaccount",
-            "items": {
-              "$ref": "#/components/schemas/CollateralResponseSchema"
-            }
-          },
-          "collaterals_initial_margin": {
-            "title": "collaterals_initial_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total initial margin credit contributed by collaterals"
-          },
-          "collaterals_maintenance_margin": {
-            "title": "collaterals_maintenance_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total maintenance margin credit contributed by collaterals"
-          },
-          "collaterals_value": {
-            "title": "collaterals_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total mark-to-market value of all collaterals"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "Currency of subaccount"
-          },
-          "initial_margin": {
-            "title": "initial_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total initial margin requirement of all positions and collaterals.Trades will be rejected if this value falls below zero after the trade."
-          },
-          "is_under_liquidation": {
-            "title": "is_under_liquidation",
-            "type": "boolean",
-            "description": "Whether the subaccount is undergoing a liquidation auction"
-          },
-          "label": {
-            "title": "label",
-            "type": "string",
-            "description": "User defined label"
-          },
-          "maintenance_margin": {
-            "title": "maintenance_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total maintenance margin requirement of all positions and collaterals.If this value falls below zero, the subaccount will be flagged for liquidation."
-          },
-          "margin_type": {
-            "title": "margin_type",
-            "type": "string",
-            "enum": [
-              "PM",
-              "SM",
-              "PM2"
-            ],
-            "description": "Margin type of subaccount (`PM` (Portfolio Margin), `PM2` (Portfolio Margin 2), or `SM` (Standard Margin))"
-          },
-          "open_orders": {
-            "title": "open_orders",
-            "type": "array",
-            "description": "All open orders of subaccount",
-            "items": {
-              "$ref": "#/components/schemas/OrderResponseSchema"
-            }
-          },
-          "open_orders_margin": {
-            "title": "open_orders_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total margin requirement of all open orders.Orders will be rejected if this value plus initial margin are below zero after the order."
-          },
-          "positions": {
-            "title": "positions",
-            "type": "array",
-            "description": "All active positions of subaccount",
-            "items": {
-              "$ref": "#/components/schemas/PositionResponseSchema"
-            }
-          },
-          "positions_initial_margin": {
-            "title": "positions_initial_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total initial margin requirement of all positions"
-          },
-          "positions_maintenance_margin": {
-            "title": "positions_maintenance_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total maintenance margin requirement of all positions"
-          },
-          "positions_value": {
-            "title": "positions_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total mark-to-market value of all positions"
-          },
-          "projected_margin_change": {
-            "title": "projected_margin_change",
-            "type": "string",
-            "format": "decimal",
-            "description": "Projected change in maintenance margin requirement between now and projected margin at 8:01 UTC. If this value plus current maintenance margin ise below zero, the account is at risk of being flagged for liquidation right after the upcoming expiry."
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount_id"
-          },
-          "subaccount_value": {
-            "title": "subaccount_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total mark-to-market value of all positions and collaterals"
-          }
-        },
-        "additionalProperties": false
-      },
-      "CollateralResponseSchema": {
-        "required": [
-          "amount",
-          "amount_step",
-          "asset_name",
-          "asset_type",
-          "average_price",
-          "average_price_excl_fees",
-          "creation_timestamp",
-          "cumulative_interest",
-          "currency",
-          "delta",
-          "delta_currency",
-          "initial_margin",
-          "maintenance_margin",
-          "mark_price",
-          "mark_value",
-          "open_orders_margin",
-          "pending_interest",
-          "realized_pnl",
-          "realized_pnl_excl_fees",
-          "total_fees",
-          "unrealized_pnl",
-          "unrealized_pnl_excl_fees"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset amount of given collateral"
-          },
-          "amount_step": {
-            "title": "amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum amount step for the collateral"
-          },
-          "asset_name": {
-            "title": "asset_name",
-            "type": "string",
-            "description": "Asset name"
-          },
-          "asset_type": {
-            "title": "asset_type",
-            "type": "string",
-            "enum": [
-              "erc20",
-              "option",
-              "perp"
-            ],
-            "description": "Type of asset collateral (currently always `erc20`)"
-          },
-          "average_price": {
-            "title": "average_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average price of the collateral, 0 for USDC."
-          },
-          "average_price_excl_fees": {
-            "title": "average_price_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average price of whole position excluding fees"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Timestamp of when the position was opened (in ms since Unix epoch)"
-          },
-          "cumulative_interest": {
-            "title": "cumulative_interest",
-            "type": "string",
-            "format": "decimal",
-            "description": "Cumulative interest earned on supplying collateral or paid for borrowing"
-          },
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "description": "Underlying currency of asset (`ETH`, `BTC`, etc)"
-          },
-          "delta": {
-            "title": "delta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset delta w.r.t. the delta currency"
-          },
-          "delta_currency": {
-            "title": "delta_currency",
-            "type": "string",
-            "description": "Currency with respect to which delta is reported.For example, LRTs like WEETH have their delta reported in ETH"
-          },
-          "initial_margin": {
-            "title": "initial_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD value of collateral that contributes to initial margin"
-          },
-          "maintenance_margin": {
-            "title": "maintenance_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD value of collateral that contributes to maintenance margin"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current mark price of the asset"
-          },
-          "mark_value": {
-            "title": "mark_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD value of the collateral (amount * mark price)"
-          },
-          "open_orders_margin": {
-            "title": "open_orders_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD margin requirement for all open orders for this asset / instrument"
-          },
-          "pending_interest": {
-            "title": "pending_interest",
-            "type": "string",
-            "format": "decimal",
-            "description": "Portion of interest that has not yet been settled on-chain. This number is added to the portfolio value for margin calculations purposes."
-          },
-          "realized_pnl": {
-            "title": "realized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized trading profit or loss of the collateral, 0 for USDC."
-          },
-          "realized_pnl_excl_fees": {
-            "title": "realized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized trading profit or loss of the position excluding fees"
-          },
-          "total_fees": {
-            "title": "total_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total fees paid for opening and changing the position"
-          },
-          "unrealized_pnl": {
-            "title": "unrealized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Unrealized trading profit or loss of the collateral, 0 for USDC."
-          },
-          "unrealized_pnl_excl_fees": {
-            "title": "unrealized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Unrealized trading profit or loss of the position excluding fees"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PositionResponseSchema": {
-        "required": [
-          "amount",
-          "amount_step",
-          "average_price",
-          "average_price_excl_fees",
-          "creation_timestamp",
-          "cumulative_funding",
-          "delta",
-          "gamma",
-          "index_price",
-          "initial_margin",
-          "instrument_name",
-          "instrument_type",
-          "leverage",
-          "liquidation_price",
-          "maintenance_margin",
-          "mark_price",
-          "mark_value",
-          "net_settlements",
-          "open_orders_margin",
-          "pending_funding",
-          "realized_pnl",
-          "realized_pnl_excl_fees",
-          "theta",
-          "total_fees",
-          "unrealized_pnl",
-          "unrealized_pnl_excl_fees",
-          "vega"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Position amount held by subaccount"
-          },
-          "amount_step": {
-            "title": "amount_step",
-            "type": "string",
-            "format": "decimal",
-            "description": "Minimum amount step for the position"
-          },
-          "average_price": {
-            "title": "average_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average price of whole position"
-          },
-          "average_price_excl_fees": {
-            "title": "average_price_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Average price of whole position excluding fees"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Timestamp of when the position was opened (in ms since Unix epoch)"
-          },
-          "cumulative_funding": {
-            "title": "cumulative_funding",
-            "type": "string",
-            "format": "decimal",
-            "description": "Cumulative funding for the position (only for perpetuals)."
-          },
-          "delta": {
-            "title": "delta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset delta (w.r.t. forward price for options, `1.0` for perps)"
-          },
-          "gamma": {
-            "title": "gamma",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset gamma (zero for non-options)"
-          },
-          "index_price": {
-            "title": "index_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current index (oracle) price for position's currency"
-          },
-          "initial_margin": {
-            "title": "initial_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD initial margin requirement for this position"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name (same as the base Asset name)"
-          },
-          "instrument_type": {
-            "title": "instrument_type",
-            "type": "string",
-            "enum": [
-              "erc20",
-              "option",
-              "perp"
-            ],
-            "description": "`erc20`, `option`, or `perp`"
-          },
-          "leverage": {
-            "title": "leverage",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Only for perps. Leverage of the position, defined as `abs(notional) / collateral net of options margin`",
-            "nullable": true
-          },
-          "liquidation_price": {
-            "title": "liquidation_price",
-            "type": "string",
-            "format": "decimal",
-            "default": null,
-            "description": "Index price at which position will be liquidated",
-            "nullable": true
-          },
-          "maintenance_margin": {
-            "title": "maintenance_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD maintenance margin requirement for this position"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Current mark price for position's instrument"
-          },
-          "mark_value": {
-            "title": "mark_value",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD value of the position; this represents how much USD can be recieved by fully closing the position at the current oracle price"
-          },
-          "net_settlements": {
-            "title": "net_settlements",
-            "type": "string",
-            "format": "decimal",
-            "description": "Net amount of USD from position settlements that has been paid to the user's subaccount. This number is subtracted from the portfolio value for margin calculations purposes.<br />Positive values mean the user has recieved USD from settlements, or is awaiting settlement of USD losses. Negative values mean the user has paid USD for settlements, or is awaiting settlement of USD gains."
-          },
-          "open_orders_margin": {
-            "title": "open_orders_margin",
-            "type": "string",
-            "format": "decimal",
-            "description": "USD margin requirement for all open orders for this asset / instrument"
-          },
-          "pending_funding": {
-            "title": "pending_funding",
-            "type": "string",
-            "format": "decimal",
-            "description": "A portion of funding payments that has not yet been settled into cash balance (only for perpetuals). This number is added to the portfolio value for margin calculations purposes."
-          },
-          "realized_pnl": {
-            "title": "realized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized trading profit or loss of the position."
-          },
-          "realized_pnl_excl_fees": {
-            "title": "realized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized trading profit or loss of the position excluding fees"
-          },
-          "theta": {
-            "title": "theta",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset theta (zero for non-options)"
-          },
-          "total_fees": {
-            "title": "total_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Total fees paid for opening and changing the position"
-          },
-          "unrealized_pnl": {
-            "title": "unrealized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Unrealized trading profit or loss of the position."
-          },
-          "unrealized_pnl_excl_fees": {
-            "title": "unrealized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Unrealized trading profit or loss of the position excluding fees"
-          },
-          "vega": {
-            "title": "vega",
-            "type": "string",
-            "format": "decimal",
-            "description": "Asset vega (zero for non-options)"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/get_all_portfolios
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/get_all_portfolios:
+    post:
+      tags:
+        - Subaccounts
+      summary: private/get_all_portfolios
+      description: >-
+        Returns the complete portfolio (same shape as get_subaccount) for every
+        subaccount owned by the given wallet, including valuations, margin
+        figures, open orders, positions, and collaterals. If an individual
+        subaccount's portfolio cannot be built, it is returned as a placeholder
+        entry with failed_to_fetch set to true rather than failing the whole
+        request.
+      operationId: private_get_all_portfolios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetAllPortfoliosRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subaccount'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    GetAllPortfoliosRequest:
+      type: object
+      required:
+        - wallet
+      properties:
+        wallet:
+          $ref: '#/components/schemas/Address'
+    Subaccount:
+      type: object
+      required:
+        - collaterals
+        - collaterals_initial_margin
+        - collaterals_maintenance_margin
+        - collaterals_value
+        - currency
+        - failed_to_fetch
+        - initial_margin
+        - is_under_liquidation
+        - label
+        - maintenance_margin
+        - manager_id
+        - margin_type
+        - mm_credits
+        - open_orders
+        - open_orders_margin
+        - positions
+        - positions_initial_margin
+        - positions_maintenance_margin
+        - positions_value
+        - projected_margin_change
+        - risk_universe_id
+        - subaccount_id
+        - subaccount_value
+        - vault_deposit_holds
+      properties:
+        collaterals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Collateral'
+        collaterals_initial_margin:
+          type: string
+        collaterals_maintenance_margin:
+          type: string
+        collaterals_value:
+          type: string
+        currency:
+          type: array
+          items:
+            type: string
+        failed_to_fetch:
+          description: >-
+            `true` if this subaccount's portfolio could not be loaded; such
+            subaccounts are returned as placeholders by `get_all_portfolios`.
+          type: boolean
+        initial_margin:
+          type: string
+        is_under_liquidation:
+          type: boolean
+        label:
+          type: string
+        maintenance_margin:
+          type: string
+        manager_id:
+          type: integer
+          format: uint32
+          minimum: 0
+        margin_type:
+          type: string
+        mm_credits:
+          description: >-
+            MM credit from universe loss-socialization events: the socialized
+            USDC debit lands on cash in full, and `debit × (1 − write_down)` is
+            added back to maintenance margin while the 6-hour write-down runs.
+            Events this subaccount has not yet realized contribute their
+            expected credit, with the current subaccount value standing in for
+            the MtM at realization. Zero while under auction — the credit is
+            cleared when liquidation starts.
+          type: string
+        open_orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        open_orders_margin:
+          description: >-
+            Uses the manager's params, as `initial_margin` does, even for a
+            subaccount with a delayed-liquidation override. Order checks use the
+            override, so the two can differ. This is rare: an override usually
+            loosens maintenance margin only, and this is an initial-margin
+            figure.
+          type: string
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Position'
+        positions_initial_margin:
+          type: string
+        positions_maintenance_margin:
+          type: string
+        positions_value:
+          type: string
+        projected_margin_change:
+          description: >-
+            Change in `maintenance_margin` a minute past the account's next
+            option expiry, once the options expiring by then settle into cash at
+            today's forward. `maintenance_margin + projected_margin_change < 0`
+            signals liquidation right after that expiry. Excludes open orders;
+            `"0"` for an account without an unexpired option.
+          type: string
+        risk_universe_id:
+          type: integer
+          format: uint32
+          minimum: 0
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+        subaccount_value:
+          type: string
+        vault_deposit_holds:
+          type: array
+          items:
+            $ref: '#/components/schemas/VaultDepositHold'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    Address:
+      description: 20-byte Ethereum address as a 0x-prefixed lowercase hex string.
+      type: string
+      maxLength: 42
+      minLength: 42
+      pattern: ^0x[0-9a-fA-F]{40}$
+    Collateral:
+      type: object
+      required:
+        - amount
+        - amount_step
+        - asset_name
+        - asset_type
+        - average_price
+        - average_price_excl_fees
+        - creation_timestamp
+        - cumulative_interest
+        - currency
+        - delta
+        - delta_currency
+        - initial_margin
+        - maintenance_margin
+        - mark_price
+        - mark_value
+        - open_orders_margin
+        - pending_interest
+        - realized_pnl
+        - realized_pnl_excl_fees
+        - total_fees
+        - unrealized_pnl
+        - unrealized_pnl_excl_fees
+      properties:
+        amount:
+          type: string
+        amount_step:
+          type: string
+        asset_name:
+          type: string
+        asset_type:
+          type: string
+        average_price:
+          type: string
+        average_price_excl_fees:
+          type: string
+        creation_timestamp:
+          type: integer
+          format: int64
+        cumulative_interest:
+          type: string
+        currency:
+          type: string
+        delta:
+          type: string
+        delta_currency:
+          type: string
+        initial_margin:
+          type: string
+        maintenance_margin:
+          type: string
+        mark_price:
+          type: string
+        mark_value:
+          type: string
+        open_orders_margin:
+          type: string
+        pending_interest:
+          type: string
+        realized_pnl:
+          type: string
+        realized_pnl_excl_fees:
+          type: string
+        total_fees:
+          type: string
+        unrealized_pnl:
+          type: string
+        unrealized_pnl_excl_fees:
+          type: string
+    Order:
+      type: object
+      required:
+        - amount
+        - average_price
+        - creation_timestamp
+        - direction
+        - extra_fee
+        - filled_amount
+        - instrument_name
+        - is_transfer
+        - last_update_timestamp
+        - limit_price
+        - max_fee
+        - mmp
+        - nonce
+        - order_fee
+        - order_id
+        - order_status
+        - order_type
+        - quote_id
+        - replaced_order_id
+        - signature
+        - signature_expiry_sec
+        - signed_limit_price
+        - signer
+        - subaccount_id
+        - time_in_force
+        - trigger_price
+      properties:
+        algo_duration_sec:
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_num_slices:
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_slices_completed:
+          type:
+            - integer
+            - 'null'
+          format: int32
+        algo_type:
+          anyOf:
+            - $ref: '#/components/schemas/AlgoType'
+            - type: 'null'
+        amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        average_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        cancel_reason:
+          $ref: '#/components/schemas/CancelReason'
+          default: ''
+        creation_timestamp:
+          type: integer
+          format: int64
+        direction:
+          $ref: '#/components/schemas/Direction'
+        extra_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        filled_amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        instrument_name:
+          type: string
+        is_transfer:
+          type: boolean
+        label:
+          default: ''
+          type: string
+        last_update_timestamp:
+          type: integer
+          format: int64
+        limit_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        max_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        mmp:
+          type: boolean
+        nonce:
+          type: string
+        order_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        order_id:
+          type: string
+        order_status:
+          $ref: '#/components/schemas/OrderStatus'
+        order_type:
+          $ref: '#/components/schemas/OrderType'
+        quote_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        replaced_order_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        signature:
+          type: string
+        signature_expiry_sec:
+          type: integer
+          format: int64
+        signed_limit_price:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        signer:
+          type: string
+        subaccount_id:
+          type: integer
+          format: int64
+        time_in_force:
+          $ref: '#/components/schemas/TimeInForce'
+        trigger_price:
+          description: >-
+            Optional decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits, or null; a string or JSON number is accepted
+          type:
+            - string
+            - 'null'
+          format: decimal
+        trigger_price_type:
+          anyOf:
+            - $ref: '#/components/schemas/TriggerPriceType'
+            - type: 'null'
+        trigger_reject_message:
+          type:
+            - string
+            - 'null'
+        trigger_type:
+          anyOf:
+            - $ref: '#/components/schemas/TriggerType'
+            - type: 'null'
+    Position:
+      type: object
+      required:
+        - amount
+        - amount_step
+        - average_price
+        - average_price_excl_fees
+        - creation_timestamp
+        - cumulative_funding
+        - delta
+        - gamma
+        - index_price
+        - initial_margin
+        - instrument_name
+        - instrument_type
+        - maintenance_margin
+        - mark_price
+        - mark_value
+        - net_settlements
+        - open_orders_margin
+        - pending_funding
+        - realized_pnl
+        - realized_pnl_excl_fees
+        - theta
+        - total_fees
+        - unrealized_pnl
+        - unrealized_pnl_excl_fees
+        - vega
+      properties:
+        amount:
+          type: string
+        amount_step:
+          type: string
+        average_price:
+          type: string
+        average_price_excl_fees:
+          type: string
+        creation_timestamp:
+          type: integer
+          format: int64
+        cumulative_funding:
+          type: string
+        delta:
+          type: string
+        gamma:
+          type: string
+        index_price:
+          type: string
+        initial_margin:
+          type: string
+        instrument_name:
+          type: string
+        instrument_type:
+          $ref: '#/components/schemas/AssetType'
+        leverage:
+          type:
+            - string
+            - 'null'
+        liquidation_price:
+          type:
+            - string
+            - 'null'
+        maintenance_margin:
+          type: string
+        mark_price:
+          type: string
+        mark_value:
+          type: string
+        net_settlements:
+          type: string
+        open_orders_margin:
+          description: >-
+            Uses the same params as `initial_margin`: the manager's, even for a
+            subaccount with a delayed-liquidation override, unless
+            `public/margin_watch` asks for the override.
+          type: string
+        pending_funding:
+          type: string
+        realized_pnl:
+          type: string
+        realized_pnl_excl_fees:
+          type: string
+        theta:
+          type: string
+        total_fees:
+          type: string
+        unrealized_pnl:
+          type: string
+        unrealized_pnl_excl_fees:
+          type: string
+        vega:
+          type: string
+    VaultDepositHold:
+      type: object
+      required:
+        - amount
+        - asset_name
+        - currency
+        - vault_id
+      properties:
+        amount:
+          type: string
+        asset_name:
+          type: string
+        currency:
+          type: string
+        vault_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    AlgoType:
+      type: string
+      enum:
+        - twap
+    CancelReason:
+      type: string
+      enum:
+        - ''
+        - user_request
+        - mmp_trigger
+        - insufficient_margin
+        - signed_max_fee_too_low
+        - cancel_on_disconnect
+        - ioc_or_market_partial_fill
+        - session_key_deregistered
+        - subaccount_withdrawn
+        - compliance
+        - trigger_failed
+        - validation_failed
+        - algo_completed
+        - max_crossed_orders
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    OrderStatus:
+      type: string
+      enum:
+        - open
+        - filled
+        - rejected
+        - cancelled
+        - expired
+        - untriggered
+        - algo_active
+    OrderType:
+      type: string
+      enum:
+        - limit
+        - market
+    TimeInForce:
+      type: string
+      enum:
+        - gtc
+        - post_only
+        - fok
+        - ioc
+    TriggerPriceType:
+      type: string
+      enum:
+        - mark
+        - index
+    TriggerType:
+      type: string
+      enum:
+        - stoploss
+        - takeprofit
+    AssetType:
+      description: 'Asset type of the instrument: `"option"`, `"perp"`, or `"erc20"`.'
+      type: string
+      enum:
+        - option
+        - perp
+        - erc20
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [Changelog](https://docs.derive.xyz/changelog.md)
+- [private/get_subaccount](https://docs.derive.xyz/api-reference/subaccounts/privateget_subaccount.md)
+- [private/get_trigger_orders](https://docs.derive.xyz/api-reference/orderbook/privateget_trigger_orders.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -313,7 +313,7 @@ Retrieve corporate action events of underlying stocks, including planned executi
 Request Example
 
 ```
-GET /api/v5/public/corporate-actions?ticker=AAPL&limit=20
+GET /api/v5/public/corporate-actions?ticker=ZM&limit=20
 ```
 
 #### Request Parameters
@@ -334,30 +334,32 @@ Response Example
  "msg": "",
  "data": [
  {
- "caEventId": "CA20261112AAPL001",
+ "dataStatus": "SUCCESS",
+ "dataAsOf": "2026-12-02T04:14:46.984Z",
+ "nextAfter": null,
+ "events": [
+ {
+ "caEventId": "7630bcb79336fdaba79261a25d0bb2e2",
  "eventVersion": 1,
- "underlying": "AAPL",
- "bbGlobalId": "BBG000B9XRY4",
- "exchange": "XNAS",
+ "underlying": "ZM",
+ "bbGlobalId": "BBG0042V6JM8",
+ "exchange": "XNGS",
  "actionType": "CASH_DIVIDEND",
  "caClass": "DIVIDEND",
- "dividendSize": "MEDIUM",
- "cashDividend": {
- "gross": "0.25",
- "net": "0.2125",
- "ccy": "USD",
- "exDate": "1763164800000",
- "recordDate": "1763251200000",
- "paymentDate": "1763596800000"
- },
- "ratioFrom": "",
- "ratioTo": "",
- "status": "UPCOMING",
- "cutoverTime": "1762992000000",
+ "dividendSize": "SMALL",
+ "cashDividend": "USD 0.25 / share",
+ "status": "SCHEDULED",
+ "plannedCutoverAt": "2026-12-03T01:00:00Z",
  "instruments": [
  {
- "instId": "AAPL-USDT-SWAP",
+ "instId": "ZM-USDT-SWAP",
  "state": "live"
+ },
+ {
+ "instId": "XZM-USDT",
+ "state": "live"
+ }
+ ]
  }
  ]
  }
@@ -370,28 +372,26 @@ Response Example
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| caEventId | String | Corporate action event ID |
-| eventVersion | Integer | Event version number, e.g. `1`. Incremented when event details are updated. |
-| underlying | String | Underlying stock ticker, e.g. `AAPL` |
-| bbGlobalId | String | Bloomberg Global Identifier |
-| exchange | String | Exchange MIC code where the stock is listed, e.g. `XNAS` |
-| actionType | String | Corporate action type.`CASH_DIVIDEND`: Cash dividend`STOCK_SPLIT`: Stock split`REVERSE_STOCK_SPLIT`: Reverse stock split`STOCK_DIVIDEND`: Stock dividend`SPINOFF`: Spinoff |
-| caClass | String | Corporate action classification.`DIVIDEND``SPLIT``RENAME` |
-| dividendSize | String | Dividend size classification. Only applicable when `actionType` is `CASH_DIVIDEND`.`PENDING``SMALL``MEDIUM``LARGE` |
-| cashDividend | Object | Cash dividend details. Only present when `actionType` is `CASH_DIVIDEND`. |
-| > gross | String | Gross dividend amount per share |
-| > net | String | Net dividend amount per share |
-| > ccy | String | Dividend currency, e.g. `USD` |
-| > exDate | String | Ex-dividend date. Unix timestamp in milliseconds |
-| > recordDate | String | Record date. Unix timestamp in milliseconds |
-| > paymentDate | String | Payment date. Unix timestamp in milliseconds |
-| ratioFrom | String | Source ratio for stock splits. Only applicable when `actionType` involves splits. Empty string `""` otherwise. |
-| ratioTo | String | Target ratio for stock splits. Only applicable when `actionType` involves splits. Empty string `""` otherwise. |
-| status | String | Event processing status.`UPCOMING``SCHEDULED``PREPARING``PRE_PAUSE``PROGRESSING``COMPLETED` |
-| cutoverTime | String | Planned cutover time. Unix timestamp in milliseconds |
-| instruments | Array of objects | Affected OKX instruments and their trading states |
-| > instId | String | Instrument ID, e.g. `AAPL-USDT-SWAP` |
-| > state | String | Instrument trading state.`live``rebase``post_only``suspend` |
+| dataStatus | String | Data status.`SUCCESS`: Query succeeded.`PARTIAL_DATA`: Some data is incomplete, or available stale cached data was used. |
+| dataAsOf | String | Data collection reference time for this result, in UTC ISO 8601 format ending in `Z`, e.g. `2026-11-11T12:25:48.730Z`. The number of fractional-second digits may vary. |
+| nextAfter | String | Pagination cursor for the next page. `null` indicates that there is no next page. |
+| events | Array of objects | List of corporate action events |
+| > caEventId | String | Corporate action event ID |
+| > eventVersion | Integer | Event version number, e.g. `1`. Incremented when event details are updated. |
+| > underlying | String | Underlying stock ticker, e.g. `AAPL` |
+| > bbGlobalId | String | Bloomberg Global Identifier |
+| > exchange | String | Exchange MIC code where the stock is listed, e.g. `XNAS` |
+| > actionType | String | Corporate action type.`CASH_DIVIDEND`: Cash dividend`STOCK_SPLIT`: Stock split`REVERSE_STOCK_SPLIT`: Reverse stock split`STOCK_DIVIDEND`: Stock dividend`SPINOFF`: Spinoff |
+| > caClass | String | Corporate action classification.`DIVIDEND``SPLIT``RENAME` |
+| > dividendSize | String | Dividend size classification. Only applicable when `actionType` is `CASH_DIVIDEND`.`PENDING``SMALL``LARGE` |
+| > cashDividend | String | Cash dividend description, e.g. `USD 0.25 / share`. Only present when `actionType` is `CASH_DIVIDEND`. |
+| > ratioFrom | String | Source ratio for stock splits. Only applicable when `actionType` involves splits. Empty string `""` otherwise. |
+| > ratioTo | String | Target ratio for stock splits. Only applicable when `actionType` involves splits. Empty string `""` otherwise. |
+| > status | String | Event processing status.`UPCOMING``SCHEDULED``PREPARING``PRE_PAUSE``PROGRESSING``COMPLETED` |
+| > plannedCutoverAt | String | Planned execution time in UTC ISO 8601 format, e.g. `2026-12-03T01:00:00Z`. |
+| > instruments | Array of objects | Affected OKX instruments and their trading states |
+| >> instId | String | Instrument ID, e.g. `AAPL-USDT-SWAP` |
+| >> state | String | Instrument trading state.`live``rebase``post_only``suspend` |
 
 ### Get markets
 

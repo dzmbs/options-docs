@@ -1,383 +1,342 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/poll_quotes
 
-# Poll Quotes
+> Taker-side call that lists the maker quotes received against RFQs owned by the subaccount. Supports filtering by quote_id, rfq_id, status, and a timestamp window, with pagination. Returns public quote views (including the maker's wallet) without any signing material.
 
-Retrieves a list of quotes matching filter criteria.<br />Takers can use this to poll open quotes that they can fill against their open RFQs.
-Required minimum session key permission level is `read_only`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/poll_quotes": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Poll Quotes",
-        "description": "Retrieves a list of quotes matching filter criteria.<br />Takers can use this to poll open quotes that they can fill against their open RFQs.\nRequired minimum session key permission level is `read_only`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivatePollQuotesResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivatePollQuotesParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PaginationInfoSchema": {
-        "required": [
-          "count",
-          "num_pages"
-        ],
-        "type": "object",
-        "properties": {
-          "count": {
-            "title": "count",
-            "type": "integer",
-            "description": "Total number of items, across all pages"
-          },
-          "num_pages": {
-            "title": "num_pages",
-            "type": "integer",
-            "description": "Number of pages"
-          }
-        },
-        "additionalProperties": false
-      },
-      "LegPricedSchema": {
-        "required": [
-          "amount",
-          "direction",
-          "instrument_name",
-          "price"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount in units of the base"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Leg direction"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "price": {
-            "title": "price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Leg price"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivatePollQuotesParamsSchema": {
-        "required": [
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "from_timestamp": {
-            "title": "from_timestamp",
-            "type": "integer",
-            "default": 0,
-            "description": "Earliest timestamp to filter by (in ms since Unix epoch). If not provied, defaults to 0."
-          },
-          "page": {
-            "title": "page",
-            "type": "integer",
-            "default": 1,
-            "description": "Page number of results to return (default 1, returns last if above `num_pages`)"
-          },
-          "page_size": {
-            "title": "page_size",
-            "type": "integer",
-            "default": 100,
-            "description": "Number of results per page (default 100, max 1000)"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Quote ID filter, if applicable",
-            "nullable": true
-          },
-          "rfq_id": {
-            "title": "rfq_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "RFQ ID filter, if applicable",
-            "nullable": true
-          },
-          "status": {
-            "title": "status",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "open",
-              "filled",
-              "cancelled",
-              "expired"
-            ],
-            "description": "Quote status filter, if applicable",
-            "nullable": true
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID for auth purposes, returned data will be scoped to this subaccount."
-          },
-          "to_timestamp": {
-            "title": "to_timestamp",
-            "type": "integer",
-            "default": 18446744073709552000,
-            "description": "Latest timestamp to filter by (in ms since Unix epoch). If not provied, defaults to returning all data up to current time."
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivatePollQuotesResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivatePollQuotesResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivatePollQuotesResultSchema": {
-        "required": [
-          "pagination",
-          "quotes"
-        ],
-        "type": "object",
-        "properties": {
-          "pagination": {
-            "$ref": "#/components/schemas/PaginationInfoSchema"
-          },
-          "quotes": {
-            "title": "quotes",
-            "type": "array",
-            "description": "Quotes matching filter criteria",
-            "items": {
-              "$ref": "#/components/schemas/QuoteResultPublicSchema"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuoteResultPublicSchema": {
-        "required": [
-          "cancel_reason",
-          "creation_timestamp",
-          "direction",
-          "fill_pct",
-          "last_update_timestamp",
-          "legs",
-          "legs_hash",
-          "liquidity_role",
-          "quote_id",
-          "rfq_id",
-          "status",
-          "subaccount_id",
-          "tx_hash",
-          "tx_status",
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "cancel_reason": {
-            "title": "cancel_reason",
-            "type": "string",
-            "enum": [
-              "",
-              "user_request",
-              "insufficient_margin",
-              "signed_max_fee_too_low",
-              "mmp_trigger",
-              "cancel_on_disconnect",
-              "session_key_deregistered",
-              "subaccount_withdrawn",
-              "rfq_no_longer_open",
-              "compliance"
-            ],
-            "description": "Cancel reason, if any"
-          },
-          "creation_timestamp": {
-            "title": "creation_timestamp",
-            "type": "integer",
-            "description": "Creation timestamp in ms since Unix epoch"
-          },
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Quote direction"
-          },
-          "fill_pct": {
-            "title": "fill_pct",
-            "type": "string",
-            "format": "decimal",
-            "description": "Percentage of the RFQ that this quote would fill, from 0 to 1."
-          },
-          "last_update_timestamp": {
-            "title": "last_update_timestamp",
-            "type": "integer",
-            "description": "Last update timestamp in ms since Unix epoch"
-          },
-          "legs": {
-            "title": "legs",
-            "type": "array",
-            "description": "Quote legs",
-            "items": {
-              "$ref": "#/components/schemas/LegPricedSchema"
-            }
-          },
-          "legs_hash": {
-            "title": "legs_hash",
-            "type": "string",
-            "description": "Hash of the legs of the best quote to be signed by the taker."
-          },
-          "liquidity_role": {
-            "title": "liquidity_role",
-            "type": "string",
-            "enum": [
-              "maker",
-              "taker"
-            ],
-            "description": "Liquidity role"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "Quote ID"
-          },
-          "rfq_id": {
-            "title": "rfq_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "RFQ ID"
-          },
-          "status": {
-            "title": "status",
-            "type": "string",
-            "enum": [
-              "open",
-              "filled",
-              "cancelled",
-              "expired"
-            ],
-            "description": "Status"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "tx_hash": {
-            "title": "tx_hash",
-            "type": "string",
-            "default": null,
-            "description": "Blockchain transaction hash (only for executed quotes)",
-            "nullable": true
-          },
-          "tx_status": {
-            "title": "tx_status",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "requested",
-              "pending",
-              "settled",
-              "reverted",
-              "ignored",
-              "timed_out"
-            ],
-            "description": "Blockchain transaction status (only for executed quotes)",
-            "nullable": true
-          },
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Wallet address of the quote sender"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/poll_quotes
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/poll_quotes:
+    post:
+      tags:
+        - RFQ
+      summary: private/poll_quotes
+      description: >-
+        Taker-side call that lists the maker quotes received against RFQs owned
+        by the subaccount. Supports filtering by quote_id, rfq_id, status, and a
+        timestamp window, with pagination. Returns public quote views (including
+        the maker's wallet) without any signing material.
+      operationId: private_poll_quotes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PollQuotesRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotePollResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    PollQuotesRequest:
+      type: object
+      required:
+        - subaccount_id
+      properties:
+        from_timestamp:
+          default: 0
+          type: integer
+          format: int64
+        page:
+          default: 1
+          type: integer
+          format: uint64
+          minimum: 0
+        page_size:
+          default: 20
+          type: integer
+          format: uint64
+          minimum: 0
+        quote_id:
+          default: null
+          type:
+            - string
+            - 'null'
+        rfq_id:
+          default: null
+          type:
+            - string
+            - 'null'
+        status:
+          default: null
+          type:
+            - string
+            - 'null'
+        subaccount_id:
+          type: integer
+          format: int64
+        to_timestamp:
+          default: 9223372036854776000
+          type: integer
+          format: int64
+    QuotePollResponse:
+      type: object
+      required:
+        - pagination
+        - quotes
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        quotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicQuote'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    Pagination:
+      description: Response envelope for paginated RPCs.
+      type: object
+      required:
+        - count
+        - num_pages
+      properties:
+        count:
+          type: integer
+          format: uint64
+          minimum: 0
+        num_pages:
+          type: integer
+          format: uint64
+          minimum: 0
+    PublicQuote:
+      type: object
+      required:
+        - cancel_reason
+        - creation_timestamp
+        - direction
+        - fill_pct
+        - last_update_timestamp
+        - legs
+        - legs_hash
+        - liquidity_role
+        - quote_id
+        - rfq_id
+        - status
+        - subaccount_id
+        - wallet
+      properties:
+        cancel_reason:
+          $ref: '#/components/schemas/RFQCancelReason'
+        creation_timestamp:
+          type: integer
+          format: int64
+        direction:
+          $ref: '#/components/schemas/Direction'
+        fill_pct:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        last_update_timestamp:
+          type: integer
+          format: int64
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PricedLegParamsAndResponse'
+        legs_hash:
+          type: string
+        liquidity_role:
+          $ref: '#/components/schemas/LiquidityRole'
+        quote_id:
+          description: UUID v4 string
+          type: string
+          format: uuid
+        rfq_id:
+          description: UUID v4 string
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/RFQStatus'
+        subaccount_id:
+          type: integer
+          format: int64
+        wallet:
+          $ref: '#/components/schemas/Address'
+    RFQCancelReason:
+      type: string
+      enum:
+        - ''
+        - user_request
+        - insufficient_margin
+        - signed_max_fee_too_low
+        - mmp_trigger
+        - cancel_on_disconnect
+        - session_key_deregistered
+        - subaccount_withdrawn
+        - rfq_no_longer_open
+        - compliance
+        - validation_failed
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    PricedLegParamsAndResponse:
+      type: object
+      required:
+        - amount
+        - direction
+        - instrument_name
+        - price
+      properties:
+        amount:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        direction:
+          $ref: '#/components/schemas/Direction'
+        instrument_name:
+          type: string
+        price:
+          description: >-
+            Non-negative decimal string of the human value (e.g. `"1.5"`), up to
+            12 fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+    LiquidityRole:
+      type: string
+      enum:
+        - maker
+        - taker
+    RFQStatus:
+      type: string
+      enum:
+        - open
+        - filled
+        - cancelled
+        - expired
+    Address:
+      description: 20-byte Ethereum address as a 0x-prefixed lowercase hex string.
+      type: string
+      maxLength: 42
+      minLength: 42
+      pattern: ^0x[0-9a-fA-F]{40}$
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
+- [private/send_rfq](https://docs.derive.xyz/api-reference/rfq/privatesend_rfq.md)
+- [private/poll_rfqs](https://docs.derive.xyz/api-reference/rfq/privatepoll_rfqs.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

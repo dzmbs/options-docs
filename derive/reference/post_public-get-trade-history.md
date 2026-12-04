@@ -1,380 +1,390 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# public/get_trade_history
 
-# Get Trade History
+> Returns paginated, anonymized trades with optional filters: `trade_id` (a UUID, which overrides all other filters), `instrument_name`, `instrument_type` (erc20/option/perp), `currency`, `subaccount_id`, `batch_status` (a batch-status name; unset returns trades in every batch state), and `from_timestamp`/`to_timestamp`. Without `trade_id`, `subaccount_id` or `instrument_name`, or whenever `batch_status` is set, the window is limited to the 30 days ending at `to_timestamp` (or now). Each trade is enriched with its settlement status and transaction hash. A block trade does not show who traded it: `wallet` is the zero address, and `subaccount_id`, `realized_pnl` and `realized_pnl_excl_fees` are 0. The `subaccount_id` filter does not return block trades. Public endpoint.
 
-Get trade history for a subaccount, with filter parameters.
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/public/get_trade_history": {
-      "post": {
-        "tags": [
-          "Public"
-        ],
-        "summary": "Get Trade History",
-        "description": "Get trade history for a subaccount, with filter parameters.",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicGetTradeHistoryResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicGetTradeHistoryParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PaginationInfoSchema": {
-        "required": [
-          "count",
-          "num_pages"
-        ],
-        "type": "object",
-        "properties": {
-          "count": {
-            "title": "count",
-            "type": "integer",
-            "description": "Total number of items, across all pages"
-          },
-          "num_pages": {
-            "title": "num_pages",
-            "type": "integer",
-            "description": "Number of pages"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetTradeHistoryParamsSchema": {
-        "type": "object",
-        "properties": {
-          "currency": {
-            "title": "currency",
-            "type": "string",
-            "default": null,
-            "description": "Currency to filter by (defaults to all)",
-            "nullable": true
-          },
-          "from_timestamp": {
-            "title": "from_timestamp",
-            "type": "integer",
-            "default": 0,
-            "description": "Earliest timestamp to filter by (in ms since Unix epoch). If not provied, defaults to 0."
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "default": null,
-            "description": "Instrument name to filter by (defaults to all)",
-            "nullable": true
-          },
-          "instrument_type": {
-            "title": "instrument_type",
-            "type": "string",
-            "default": null,
-            "enum": [
-              "erc20",
-              "option",
-              "perp"
-            ],
-            "description": "Instrument type to filter by (defaults to all)",
-            "nullable": true
-          },
-          "page": {
-            "title": "page",
-            "type": "integer",
-            "default": 1,
-            "description": "Page number of results to return (default 1, returns last if above `num_pages`)"
-          },
-          "page_size": {
-            "title": "page_size",
-            "type": "integer",
-            "default": 100,
-            "description": "Number of results per page (default 100, max 1000)"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "default": null,
-            "description": "Subaccount ID to filter by",
-            "nullable": true
-          },
-          "to_timestamp": {
-            "title": "to_timestamp",
-            "type": "integer",
-            "default": 18446744073709552000,
-            "description": "Latest timestamp to filter by (in ms since Unix epoch). If not provied, defaults to returning all data up to current time."
-          },
-          "trade_id": {
-            "title": "trade_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Trade ID to filter by. If set, all other filters are ignored",
-            "nullable": true
-          },
-          "tx_hash": {
-            "title": "tx_hash",
-            "type": "string",
-            "default": null,
-            "description": "On-chain tx hash to filter by. If set, all other filters are ignored",
-            "nullable": true
-          },
-          "tx_status": {
-            "title": "tx_status",
-            "type": "string",
-            "default": "settled",
-            "enum": [
-              "settled",
-              "reverted",
-              "timed_out"
-            ],
-            "description": "Transaction status to filter by (default `settled`)."
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetTradeHistoryResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PublicGetTradeHistoryResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PublicGetTradeHistoryResultSchema": {
-        "required": [
-          "pagination",
-          "trades"
-        ],
-        "type": "object",
-        "properties": {
-          "pagination": {
-            "$ref": "#/components/schemas/PaginationInfoSchema"
-          },
-          "trades": {
-            "title": "trades",
-            "type": "array",
-            "description": "List of trades",
-            "items": {
-              "$ref": "#/components/schemas/TradeSettledPublicResponseSchema"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "TradeSettledPublicResponseSchema": {
-        "required": [
-          "direction",
-          "expected_rebate",
-          "extra_fee",
-          "index_price",
-          "instrument_name",
-          "liquidity_role",
-          "mark_price",
-          "quote_id",
-          "realized_pnl",
-          "realized_pnl_excl_fees",
-          "rfq_id",
-          "subaccount_id",
-          "timestamp",
-          "trade_amount",
-          "trade_fee",
-          "trade_id",
-          "trade_price",
-          "tx_hash",
-          "tx_status",
-          "wallet"
-        ],
-        "type": "object",
-        "properties": {
-          "direction": {
-            "title": "direction",
-            "type": "string",
-            "enum": [
-              "buy",
-              "sell"
-            ],
-            "description": "Order direction"
-          },
-          "expected_rebate": {
-            "title": "expected_rebate",
-            "type": "string",
-            "format": "decimal",
-            "description": "Expected rebate for this trade"
-          },
-          "extra_fee": {
-            "title": "extra_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Extra fee in USDC added by the referring client (included in trade fee)"
-          },
-          "index_price": {
-            "title": "index_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Index price of the underlying at the time of the trade"
-          },
-          "instrument_name": {
-            "title": "instrument_name",
-            "type": "string",
-            "description": "Instrument name"
-          },
-          "liquidity_role": {
-            "title": "liquidity_role",
-            "type": "string",
-            "enum": [
-              "maker",
-              "taker"
-            ],
-            "description": "Role of the user in the trade"
-          },
-          "mark_price": {
-            "title": "mark_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Mark price of the instrument at the time of the trade"
-          },
-          "quote_id": {
-            "title": "quote_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "Quote ID if the trade was executed via RFQ",
-            "nullable": true
-          },
-          "realized_pnl": {
-            "title": "realized_pnl",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized PnL for this trade"
-          },
-          "realized_pnl_excl_fees": {
-            "title": "realized_pnl_excl_fees",
-            "type": "string",
-            "format": "decimal",
-            "description": "Realized PnL for this trade using cost accounting that excludes fees"
-          },
-          "rfq_id": {
-            "title": "rfq_id",
-            "type": "string",
-            "format": "uuid",
-            "default": null,
-            "description": "RFQ ID if the trade was executed via RFQ",
-            "nullable": true
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount ID"
-          },
-          "timestamp": {
-            "title": "timestamp",
-            "type": "integer",
-            "description": "Trade timestamp (in ms since Unix epoch)"
-          },
-          "trade_amount": {
-            "title": "trade_amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount filled in this trade"
-          },
-          "trade_fee": {
-            "title": "trade_fee",
-            "type": "string",
-            "format": "decimal",
-            "description": "Fee for this trade"
-          },
-          "trade_id": {
-            "title": "trade_id",
-            "type": "string",
-            "description": "Trade ID"
-          },
-          "trade_price": {
-            "title": "trade_price",
-            "type": "string",
-            "format": "decimal",
-            "description": "Price at which the trade was filled"
-          },
-          "tx_hash": {
-            "title": "tx_hash",
-            "type": "string",
-            "description": "Blockchain transaction hash"
-          },
-          "tx_status": {
-            "title": "tx_status",
-            "type": "string",
-            "enum": [
-              "settled",
-              "reverted",
-              "timed_out"
-            ],
-            "description": "Blockchain transaction status"
-          },
-          "wallet": {
-            "title": "wallet",
-            "type": "string",
-            "description": "Wallet address (owner) of the subaccount"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /public/get_trade_history
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /public/get_trade_history:
+    post:
+      tags:
+        - Market Data
+      summary: public/get_trade_history
+      description: >-
+        Returns paginated, anonymized trades with optional filters: `trade_id`
+        (a UUID, which overrides all other filters), `instrument_name`,
+        `instrument_type` (erc20/option/perp), `currency`, `subaccount_id`,
+        `batch_status` (a batch-status name; unset returns trades in every batch
+        state), and `from_timestamp`/`to_timestamp`. Without `trade_id`,
+        `subaccount_id` or `instrument_name`, or whenever `batch_status` is set,
+        the window is limited to the 30 days ending at `to_timestamp` (or now).
+        Each trade is enriched with its settlement status and transaction hash.
+        A block trade does not show who traded it: `wallet` is the zero address,
+        and `subaccount_id`, `realized_pnl` and `realized_pnl_excl_fees` are 0.
+        The `subaccount_id` filter does not return block trades. Public
+        endpoint.
+      operationId: public_get_trade_history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetPublicTradeHistoryRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicTradesResult'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+components:
+  schemas:
+    GetPublicTradeHistoryRequest:
+      type: object
+      properties:
+        batch_status:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/BatchStatus'
+            - type: 'null'
+        currency:
+          default: null
+          type:
+            - string
+            - 'null'
+        from_timestamp:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        instrument_name:
+          default: null
+          type:
+            - string
+            - 'null'
+        instrument_type:
+          default: null
+          anyOf:
+            - $ref: '#/components/schemas/AssetType'
+            - type: 'null'
+        page:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: uint32
+          minimum: 0
+        page_size:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: uint32
+          minimum: 0
+        subaccount_id:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        to_timestamp:
+          default: null
+          type:
+            - integer
+            - 'null'
+          format: int64
+        trade_id:
+          default: null
+          type:
+            - string
+            - 'null'
+    PublicTradesResult:
+      type: object
+      required:
+        - pagination
+        - trades
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        trades:
+          type: array
+          items:
+            $ref: '#/components/schemas/SettledTrade'
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+    BatchStatus:
+      description: >-
+        Batch lifecycle status — the single source of lifecycle truth for every
+        operation in the batch (individual ops carry no status of their own).
+        Each stage has a healthy variant and a corresponding `...Error` variant
+        meaning that stage failed. Serialized as the variant name (string) in
+        API responses.
+      type: string
+      enum:
+        - Batching
+        - Executing
+        - Da
+        - Proving
+        - Settling
+        - Settled
+        - BatchingError
+        - ExecutingError
+        - DaError
+        - ProvingError
+        - SettlingError
+        - SettledError
+    AssetType:
+      description: 'Asset type of the instrument: `"option"`, `"perp"`, or `"erc20"`.'
+      type: string
+      enum:
+        - option
+        - perp
+        - erc20
+    Pagination:
+      description: Response envelope for paginated RPCs.
+      type: object
+      required:
+        - count
+        - num_pages
+      properties:
+        count:
+          type: integer
+          format: uint64
+          minimum: 0
+        num_pages:
+          type: integer
+          format: uint64
+          minimum: 0
+    SettledTrade:
+      description: >-
+        A settled trade returned by `public/get_trade_history`. Anonymized: no
+        `order_id` or `label`. `wallet` is included since settled trades are
+        visible on-chain.
+      type: object
+      required:
+        - block_trade_id
+        - direction
+        - expected_rebate
+        - extra_fee
+        - index_price
+        - instrument_name
+        - liquidity_role
+        - mark_price
+        - quote_id
+        - realized_pnl
+        - realized_pnl_excl_fees
+        - rfq_id
+        - subaccount_id
+        - timestamp
+        - trade_amount
+        - trade_fee
+        - trade_id
+        - trade_price
+        - tx_hash
+        - wallet
+      properties:
+        batch_status:
+          anyOf:
+            - $ref: '#/components/schemas/BatchStatus'
+            - type: 'null'
+        block_trade_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        direction:
+          $ref: '#/components/schemas/Direction'
+        expected_rebate:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        extra_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        index_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        instrument_name:
+          type: string
+        liquidity_role:
+          $ref: '#/components/schemas/LiquidityRole'
+        mark_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        quote_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        realized_pnl:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        realized_pnl_excl_fees:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        rfq_id:
+          description: Optional UUID v4 string
+          type:
+            - string
+            - 'null'
+          format: uuid
+        subaccount_id:
+          type: integer
+          format: int64
+        timestamp:
+          type: integer
+          format: int64
+        trade_amount:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        trade_fee:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        trade_id:
+          type: string
+        trade_price:
+          description: >-
+            Decimal string of the human value (e.g. `"1.5"`), up to 12
+            fractional digits; a string or JSON number is accepted
+          type: string
+          format: decimal
+        tx_hash:
+          type: string
+        wallet:
+          type: string
+    Direction:
+      type: string
+      enum:
+        - buy
+        - sell
+    LiquidityRole:
+      type: string
+      enum:
+        - maker
+        - taker
+
+````
+
+## Related topics
+
+- [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
+- [Changelog](https://docs.derive.xyz/changelog.md)
+- [Migration skill for your coding agent](https://docs.derive.xyz/migrating/breaking-changes.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

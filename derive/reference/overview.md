@@ -1,61 +1,77 @@
----
-updatedAt: 2025-09-29T21:10:03.000Z
----
-
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
 # Introduction
 
-Derive is a self-custodial, high performance crypto trading platform for options, perpetuals and spot trading.
+> How to interact with the Derive Exchange.
 
-The trading platform is made up of three components:
+The Derive Exchange is a fully-featured, low-latency exchange that settles trades and manages risk on-chain via Zero Knowledge proofs.
 
-1. **Derive Chain:** A settlement layer for transactions. This is an Optimistic rollup built on the [OP Stack](https://stack.optimism.io/), secured by Ethereum mainnet. Governed by the [Derive DAO](https://gov.lyra.finance/).
-2. **Derive Protocol:** A settlement protocol that enables permissionless, self-custodial margin trading of perpetuals, options and spot, deployed to the Derive Chain (formerly Lyra Chain). Governed by the [Derive DAO](https://gov.lyra.finance/).
-3. **Derive Exchange:** An orderbook that efficiently matches orders and settles them to the Derive Protocol. Operated by Lyra Trading Co.
+* Margining, settlement and permissioning are defined in the protocol, compiled into a RISC-V binary, and proven off-chain with the SP1 Hypercube zkVM.
+* Protocol operations are batched and submitted to Ethereum L1, where each batch is verified with a PLONK SNARK proof.
+* Withdrawals pay out as soon as their batch is verified on L1, subject to withdrawal rate limits.
 
-The following docs describe Derive technical concepts relating to the Protocol and Exchange. For a deep dive into the Derive Chain, consult the [OP Stack Docs](https://stack.optimism.io/). For a deep dive into the Derive DAO and Derive's governance framework, consult the [Governance Docs](https://gov.lyra.finance). Note that Derive operates independently of the Lyra V1 AMM.
+This gives sub-millisecond matching and a smooth, CEX-like experience, while every operation still follows the on-chain protocol rules.
 
-> 📘 The Derive Exchange uses a centralized limit order book, but remains self-custodial, and settles trades and liquidations in a trustless manner.
+![Diagram of the two ways users can interact with the exchange.](https://mintcdn.com/derive-a0490cef/BhszcT-bQHpTuFnc/getting-started/interaction-methods-light.png?fit=max\&auto=format\&n=BhszcT-bQHpTuFnc\&q=85\&s=b62a9d49610d6ca3161e57ee0c4486be)
 
-# Clients
+There are two ways users and builders can interact with the exchange:
 
-* Python (community client): <https://github.com/8ball030/derive_client>
-* Python on-chain signing SDK (used above): <https://github.com/derivexyz/v2-action-signing-python>
-* Rust (market making algos and example client): [https://github.com/derivexyz/cockpit](https://github.com/derivexyz/cockpit/tree/master/lyra-client)
+* HTTP & WebSocket JSON-RPC API: send state-changing requests with self-custodial signed actions or non-sensitive market-data requests.
+* L1 Transactions: deposit to the exchange via on-chain contract calls or interact with the exchange with a multi-sig. This method also allows users to withdraw funds using the "escape hatch".
 
-<br />
+## Agents
 
-# Useful integrations
+* Point your agent at our SKILL.MD at `https://docs.derive.xyz/skill.md`
+* Install the skill with `npx skills add https://docs.derive.xyz`
 
-* hummingbot integration: <https://hummingbot.org/exchanges/derive/>
-* ccxt integration: <https://github.com/ccxt/ccxt/blob/master/python/ccxt/derive.py>
+## SDKs
 
-<br />
+> [card] [TypeScript](https://github.com/derivexyz/derive-ts)
+>
+> `derive-ts`
 
-# Documentation
+> [card] [Rust](https://github.com/derivexyz/derive-rs)
+>
+> `derive-rs`
 
-Visit [Documentation](https://docs.derive.xyz/docs/introduction) for Onboarding Guides and a deep dive into the Derive Protocol's standard margin and portfolio margin rules,  as well as an overview of supported products, liquidations and oracles:
+> [card] [Python](https://github.com/derivexyz/derive-py)
+>
+> `derive-py`
 
-* [Interface vs Manual Onboarding](https://docs.derive.xyz/docs/introduction-1)
-* [Supported Products](https://docs.derive.xyz/docs/supported-products)
-* [Standard Margin](https://docs.derive.xyz/docs/standard-margin)
-* [Portfolio Margin](https://docs.derive.xyz/docs/portfolio-margin)
-* [Liquidations](https://docs.derive.xyz/docs/liquidations)
-* [Oracles](https://docs.derive.xyz/docs/oracles)
+## OpenAPI / AsyncAPI
 
-# Derive API
+Detailed API specifications can be downloaded here:
 
-The Derive API provides access to the Derive Exchange orderbook which matches orders and settles trades. Derive provides two interfaces to access the API:
+* OpenAPI: `https://docs.derive.xyz/openapi.json` (applies to both WS and HTTP)
+* AsyncAPI for WS-only routes: `https://docs.derive.xyz/websocket.asyncapi.json`
+* AsyncAPI for WS subscriptions: `https://docs.derive.xyz/subscriptions.asyncapi.json`
 
-### Mainnet
+## Endpoints
 
-* [JSON-RPC over HTTP](https://docs.derive.xyz/reference/public) at <https://api.lyra.finance>
-* [JSON-RPC over Websocket](https://docs.derive.xyz/reference/subscribe) at <wss://api.lyra.finance/ws>
+| Environment | UI | WebSocket | REST |
+| - | - | - | - |
+| Mainnet | `https://app.derive.xyz` | `wss://api.derive.xyz/v3/ws` | `https://api.derive.xyz/v3` |
+| Testnet | `https://testnet.app.derive.xyz` | `wss://testnet.api.derive.xyz/v3/ws` | `https://testnet.api.derive.xyz/v3` |
 
-### Testnet
+## Next steps
 
-* [JSON-RPC over HTTP](https://docs.derive.xyz/reference/public) at <https://api-demo.lyra.finance>
-* [JSON-RPC over Websocket](https://docs.derive.xyz/reference/subscribe) at <wss://api-demo.lyra.finance/ws>
+> [card] [Quickstart](https://docs.derive.xyz/getting-started/quickstart.md)
+>
+> Connect, log in, and place your first order end-to-end.
 
-The API v2.0-alpha is available in our testing environment which settles to Derive Chain / Protocol testnet. All examples in this documentation refer to the test environment.
+> [card] [Authentication](https://docs.derive.xyz/authentication/session-login.md)
+>
+> Session login and per-action EIP-712 signing, step by step.
+
+> [card] [Subscriptions](https://docs.derive.xyz/subscriptions.md)
+>
+> WebSocket channels for order books, tickers, trades, and account updates.
+
+> [card] [Action signing](https://docs.derive.xyz/authentication/action-signing.md)
+>
+> Typehashes, modules, and per-deployment signing parameters.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

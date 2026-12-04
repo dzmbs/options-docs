@@ -1,173 +1,224 @@
----
-updatedAt: 2026-06-08T06:07:10.000Z
----
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
+> Use this file to discover all available pages before exploring further.
 
-Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt. Use this file to discover all available pages before exploring further. Append .md to any documentation page URL to get its markdown version.
+# private/withdraw
 
-# Withdraw
+> Submits a signed request to withdraw a spot asset out of a subaccount. You provide the subaccount id, asset name, amount in underlying units, a nonce, the signer, an EIP-712 signature with its expiry, and the maximum sequencer fee (in USD) you authorise; setting force_batch controls whether the withdrawal is batched. Requires a session key with withdraw permission, and returns the accepted operation id and its uuid for tracking.
 
-Withdraw an asset to wallet.<br /><br />See `public/withdraw_debug` for debugging invalid signature issues or go to guides in Documentation.
-Required minimum session key permission level is `admin`
 
-# OpenAPI definition
 
-```json
-{
-  "openapi": "3.0.0",
-  "info": {
-    "version": "1.0.0",
-    "title": "REST API"
-  },
-  "servers": [
-    {
-      "url": "https://api.lyra.finance",
-      "description": "Prod"
-    },
-    {
-      "url": "https://api-demo.lyra.finance",
-      "description": "Testnet"
-    }
-  ],
-  "paths": {
-    "/private/withdraw": {
-      "post": {
-        "tags": [
-          "Private"
-        ],
-        "summary": "Withdraw",
-        "description": "Withdraw an asset to wallet.<br /><br />See `public/withdraw_debug` for debugging invalid signature issues or go to guides in Documentation.\nRequired minimum session key permission level is `admin`",
-        "responses": {
-          "200": {
-            "description": "successful operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrivateWithdrawResponseSchema"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateWithdrawParamsSchema"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "PrivateWithdrawParamsSchema": {
-        "required": [
-          "amount",
-          "asset_name",
-          "nonce",
-          "signature",
-          "signature_expiry_sec",
-          "signer",
-          "subaccount_id"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "title": "amount",
-            "type": "string",
-            "format": "decimal",
-            "description": "Amount of the asset to withdraw"
-          },
-          "asset_name": {
-            "title": "asset_name",
-            "type": "string",
-            "description": "Name of asset to withdraw"
-          },
-          "is_atomic_signing": {
-            "title": "is_atomic_signing",
-            "type": "boolean",
-            "default": false,
-            "description": "Used by vaults to determine whether the signature is an EIP-1271 signature"
-          },
-          "nonce": {
-            "title": "nonce",
-            "type": "integer",
-            "description": "Unique nonce defined as (UTC_timestamp in ms)(random_number_up_to_6_digits) (e.g. 1695836058725001, where 001 is the random number)"
-          },
-          "signature": {
-            "title": "signature",
-            "type": "string",
-            "description": "Ethereum signature of the withdraw"
-          },
-          "signature_expiry_sec": {
-            "title": "signature_expiry_sec",
-            "type": "integer",
-            "description": "Unix timestamp in seconds. Expiry MUST be >5min from now"
-          },
-          "signer": {
-            "title": "signer",
-            "type": "string",
-            "description": "Ethereum wallet address that is signing the withdraw"
-          },
-          "subaccount_id": {
-            "title": "subaccount_id",
-            "type": "integer",
-            "description": "Subaccount_id"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateWithdrawResponseSchema": {
-        "required": [
-          "id",
-          "result"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "title": "",
-                "type": "string"
-              },
-              {
-                "title": "",
-                "type": "integer"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/PrivateWithdrawResultSchema"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PrivateWithdrawResultSchema": {
-        "required": [
-          "status",
-          "transaction_id"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "title": "status",
-            "type": "string",
-            "description": "`requested`"
-          },
-          "transaction_id": {
-            "title": "transaction_id",
-            "type": "string",
-            "format": "uuid",
-            "description": "Transaction id of the withdrawal"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  }
-}
-```
+## OpenAPI
+
+````yaml /openapi.json post /private/withdraw
+openapi: 3.1.0
+info:
+  title: Derive v3 API
+  version: 0.2.0
+  description: JSON-RPC 2.0 methods, served over WebSocket and HTTP POST.
+servers:
+  - url: https://api.derive.xyz/v3
+    description: Production (HTTP POST base)
+  - url: https://testnet.api.derive.xyz/v3
+    description: Testnet (HTTP POST base)
+security: []
+tags:
+  - name: Subaccounts
+    description: >-
+      List, inspect, and label subaccounts, portfolios, positions, and
+      collateral.
+  - name: Session Keys
+    description: Register, edit, and list delegated signing keys.
+  - name: Account
+    description: Wallet-level account information and settings.
+  - name: Orderbook
+    description: Place, replace, cancel, and query orders, trigger orders, and algos.
+  - name: RFQ
+    description: 'Request-for-quote: send RFQs, quote, and execute block trades.'
+  - name: Liquidations
+    description: >-
+      Open a Dutch auction against a breaching subaccount, quote the auctions
+      running right now, bid on them, and review past ones.
+  - name: Vault Shareholders
+    description: >-
+      Deposit into and withdraw from vaults, and track shares, requests, and
+      performance.
+  - name: Vault Curators
+    description: >-
+      Create and operate curated vaults: settle deposit and withdrawal requests,
+      and manage vault metadata.
+  - name: History
+    description: >-
+      Per-account historical records: orders, trades, transfers, and
+      settlements.
+  - name: Market Maker Protection
+    description: Configure, read, and reset market-maker protection.
+  - name: Transfers & Withdrawals
+    description: Move collateral between subaccounts, to other wallets, and on-chain.
+  - name: Onchain Actions
+    description: >-
+      L1 onchain actions submitted via OnchainActionManager: register deposit
+      addresses, list pending deposits, and inspect onchain action history.
+  - name: System
+    description: Rate limits, transaction lookups, and live incidents.
+  - name: Market Data
+    description: Instruments, currencies, tickers, and market-wide feeds.
+  - name: Maker Scoring
+    description: Maker programs, score breakdowns, and detailed scoring snapshots.
+  - name: Referrals
+    description: Referral codes and program performance.
+  - name: Other
+    description: Uncategorized.
+paths:
+  /private/withdraw:
+    post:
+      tags:
+        - Transfers & Withdrawals
+      summary: private/withdraw
+      description: >-
+        Submits a signed request to withdraw a spot asset out of a subaccount.
+        You provide the subaccount id, asset name, amount in underlying units, a
+        nonce, the signer, an EIP-712 signature with its expiry, and the maximum
+        sequencer fee (in USD) you authorise; setting force_batch controls
+        whether the withdrawal is batched. Requires a session key with withdraw
+        permission, and returns the accepted operation id and its uuid for
+        tracking.
+      operationId: private_withdraw
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrivateWithdrawRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateWithdrawResponse'
+        default:
+          description: JSON-RPC error (see Error Codes)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - error
+                properties:
+                  error:
+                    $ref: '#/components/schemas/RPCError'
+      security:
+        - DeriveWallet: []
+          DeriveTimestamp: []
+          DeriveSignature: []
+components:
+  schemas:
+    PrivateWithdrawRequest:
+      type: object
+      required:
+        - amount_in_underlying
+        - asset_name
+        - force_batch
+        - max_fee_usd
+        - nonce
+        - signature
+        - signature_expiry_sec
+        - signer
+        - subaccount_id
+      properties:
+        amount_in_underlying:
+          type: string
+        asset_name:
+          type: string
+        force_batch:
+          type: boolean
+        max_fee_usd:
+          description: >-
+            Maximum sequencer fee the signer authorises, in USD, as a decimal
+            string (e.g. `"1.5"`) or a JSON number.
+          type: string
+          format: decimal
+        nonce:
+          type: string
+        recipient:
+          description: >-
+            L1 address the funds are paid out to. Defaults to the subaccount's
+            owner wallet when omitted.
+
+
+            Owners and all-subaccount admin keys may withdraw to any recipient.
+            All other session keys may only withdraw to: - owner wallet, or -
+            address in `whitelisted_recipients`
+          default: null
+          type:
+            - string
+            - 'null'
+        signature:
+          type: string
+        signature_expiry_sec:
+          type: integer
+          format: uint64
+          minimum: 0
+        signer:
+          type: string
+        subaccount_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    PrivateWithdrawResponse:
+      type: object
+      required:
+        - op_uuid
+        - operation_id
+      properties:
+        op_uuid:
+          type: string
+        operation_id:
+          type: integer
+          format: uint64
+          minimum: 0
+    RPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int64
+        data:
+          type:
+            - string
+            - 'null'
+        message:
+          type: string
+  securitySchemes:
+    DeriveWallet:
+      type: apiKey
+      in: header
+      name: X-DeriveWallet
+      description: The wallet the request acts for.
+    DeriveTimestamp:
+      type: apiKey
+      in: header
+      name: X-DeriveTimestamp
+      description: The current time in milliseconds, as a decimal string.
+    DeriveSignature:
+      type: apiKey
+      in: header
+      name: X-DeriveSignature
+      description: >-
+        EIP-191 signature of the timestamp, by the wallet or one of its session
+        keys.
+
+````
+
+## Related topics
+
+- [private/register_withdraw_address](https://docs.derive.xyz/api-reference/onchain-actions/privateregister_withdraw_address.md)
+- [public/withdraw_debug](https://docs.derive.xyz/api-reference/transfers-&-withdrawals/publicwithdraw_debug.md)
+- [Transfers & Withdrawals](https://docs.derive.xyz/trading/transfers-withdrawals.md)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.
