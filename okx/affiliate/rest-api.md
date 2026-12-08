@@ -28,9 +28,11 @@ GET /api/v5/affiliate/performance/summary?periodType=total
 
 When `periodType=custom`, supply both `begin` and `end`. Supplying only one returns `50014`.
 
-For all other `periodType` values, server-defined windows are used and any `begin` / `end` passed alongside are ignored.
+For all other `periodType` values, server-defined windows are used; passing `begin` or `end` together with an explicit non-`custom` `periodType` is rejected as a parameter error.
 
 `periodType` / `begin` / `end` filter the statistics window for all summary fields (`inviteeCnt`, `depAmt`, `details.*`). `uTime` always reflects the latest data snapshot regardless of the window.
+
+Query parameters not listed above are rejected as a parameter error.
 
 Response Example
 
@@ -109,6 +111,8 @@ GET /api/v5/affiliate/invitee/detail?uid=11111111&periodType=last_30d
 | uid | String | Yes | UID of the invitee. Only applicable to the UID of invitee master account. The data returned covers invitee master account and invitee sub-accounts. |
 | periodType | String | No | Stats window for `volPeriod`.`last_7d``last_30d``this_month``last_month``total``today``this_week`When omitted, `volPeriod` is not returned. `custom` is not supported on this endpoint; `custom` or any unknown value returns `51000`. |
 
+Query parameters not listed above are rejected as a parameter error.
+
 Returned results
 
 ```
@@ -156,7 +160,7 @@ Returned results
 | accFee | String | Accumulated Amount of trading fee in USDTIf there is no any fee, 0 will be returned |
 | kycTime | String | KYC2 verification time. Unix timestamp in millisecond format and the precision is in dayIf user has not passed KYC2, "" will be returned |
 | region | String | User country or region. e.g. "United Kingdom" |
-| affiliateCode | String | Affiliate invite code that the invitee registered/recalled via |
+| affiliateCode | String | Name of the invitee's attributed invite channel. Falls back to the channel ID when the channel name is unavailable; returns `""` when the invitee has no attributed channel. |
 
 ### Get invitee list
 
@@ -180,12 +184,11 @@ GET /api/v5/affiliate/invitee/list?page=1&kycStatus=verified
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| page | String | No | 1-indexed page number. Non-numeric values fall back to `1`. The default is `1`. |
-| limit | String | No | Items per page. Clamped to `[1, 100]`. The default is `100`. |
+| page | String | No | 1-indexed page number. The default is `1`. Empty, non-numeric or non-positive values are treated as `1`. |
+| limit | String | No | Items per page. The default is `100`, and the maximum is `1000`.A numeric value greater than `1000` is rejected as a parameter error. Non-numeric values fall back to the default, and values below `1` are treated as `1`. |
 | periodType | String | No | Stats window.`last_7d``last_30d``this_month``last_month``total``today``this_week``custom`: pass `begin` and `end` to define a custom window. |
 | begin | String | Conditional | Custom stats-window start, Unix timestamp in millisecond format. Required when `periodType=custom`, together with `end`. Inclusive. |
 | end | String | Conditional | Custom stats-window end, Unix timestamp in millisecond format. Required when `periodType=custom`, together with `begin`. Inclusive. |
-| keyword | String | No | Search by UID or channel name. |
 | commissionCategory | String | No | Commission calculation category.`SPOT``DERIVATIVE``BSC` |
 | orderBy | String | No | Sort field.`cTime``depAmt``vol``fee``rebate`The default is `cTime`. |
 | orderDir | String | No | Sort direction.`asc``desc`The default is `desc`. |
@@ -197,7 +200,9 @@ GET /api/v5/affiliate/invitee/list?page=1&kycStatus=verified
 
 When `periodType=custom`, supply both `begin` and `end`. Supplying only one returns `50014`.
 
-For all other `periodType` values, server-defined windows are used and any `begin` / `end` passed alongside are ignored. The window between `begin` and `end` must not exceed 90 days. `begin` cannot be earlier than 180 days from now.
+For all other `periodType` values, server-defined windows are used; passing `begin` or `end` together with an explicit non-`custom` `periodType` is rejected as a parameter error. The window between `begin` and `end` must not exceed 90 days. `begin` cannot be earlier than 180 days from now.
+
+Query parameters not listed above are rejected as a parameter error. To look up specific invitees, use `uid`.
 
 Supply both `joinTimeBegin` and `joinTimeEnd` or neither. `joinTimeBegin` equal to `joinTimeEnd` is a valid single-point range. The `joinTimeBegin` / `joinTimeEnd` span must not exceed 90 days, and `joinTimeBegin` cannot be earlier than 180 days from now.
 
@@ -250,6 +255,59 @@ Response Example
 | totalCommission | String | Total commission earned from this invitee, unit in `USDT`. |
 | isCompliant | Boolean | Whether the invitee is permitted under regional compliance rules.`true`: unrestricted`false`: restricted due to KYC entity or jurisdiction (e.g. sanctioned region) |
 
+### Get invitee relation
+
+Checks in real time whether a UID is currently your direct invitee. Only the current, valid direct invite relationship is checked; no invitee metrics are returned.
+
+#### Rate Limit: 3 requests per second
+
+#### Rate limit rule: User ID
+
+#### HTTP Request
+
+`GET /api/v5/affiliate/invitee/relation`
+
+Request Example
+
+```
+GET /api/v5/affiliate/invitee/relation?uid=855082962927686909
+```
+
+#### Request Parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| uid | String | Yes | The public UID to check. One UID per request. |
+
+A `uid` that is empty, malformed or does not belong to any user returns `isInvitedByMe` as `false`; it is not rejected as a parameter error.
+
+If the UID or relation lookup fails, an error is returned; a lookup failure is never reported as `isInvitedByMe` = `false`.
+
+If this endpoint is not enabled for your account, a permission error is returned.
+
+This endpoint is not subject to the parameter allowlist or the incentive model check of the other Affiliate endpoints.
+
+Response Example
+
+```
+{
+ "code": "0",
+ "msg": "",
+ "data": [
+ {
+ "isInvitedByMe": true
+ }
+ ]
+}
+
+```
+
+#### Response Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| isInvitedByMe | Boolean | Whether the UID currently has a valid direct invite relationship with you.`true``false` |
+
 ### Get link list
 
 Paginated affiliate invite links with commission rates and stats.
@@ -276,6 +334,8 @@ GET /api/v5/affiliate/link/list
 | limit | String | No | Items per page. Clamped to `[1, 100]`. The default is `100`. |
 | linkType | String | No | Link kind filter.`standard`: regular affiliate invite link`co_inviter`: co-inviter shared link |
 | linkStatus | String | No | Link status.`normal``abnormal` |
+
+Query parameters not listed above are rejected as a parameter error.
 
 Response Example
 
