@@ -667,8 +667,8 @@
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-08T22:20:30.113401",
-    "duration_seconds": 196.680332,
+    "completed_at": "2026-12-10T01:26:01.180630",
+    "duration_seconds": 173.955347,
     "pages_total": 291,
     "pages_fetched": 133,
     "pages_failed": 158,
@@ -833,6 +833,6 @@
       "https://docs.derive.xyz/reference/error-codes"
     ]
   },
-  "last_updated": "2026-12-08T22:20:30.113427",
+  "last_updated": "2026-12-10T01:26:01.180653",
   "source": "https://docs.derive.xyz"
 }

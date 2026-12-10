@@ -1473,7 +1473,7 @@ Response Example
 | greeksType | String | Current display type of Greeks`PA`: Greeks in coins`BS`: Black-Scholes Greeks in dollars |
 | feeType | String | Fee type`0`: fee is charged in the currency you receive from the trade`1`: fee is always charged in the quote currency of the trading pair |
 | level | String | The user level of the current real trading volume on the platform, e.g `Lv1`, which means regular user level. |
-| levelTmp | String | Temporary experience user level of special users, e.g `Lv1` |
+| levelTmp | String | Temporary experience user level of special users, e.g `Lv1`(Deprecated) |
 | ctIsoMode | String | Contract isolated margin trading settings`automatic`: Auto transfers`autonomy`: Manual transfers |
 | mgnIsoMode | String | Margin isolated margin trading settings `auto_transfers_ccy`: New auto transfers, enabling both base and quote currency as the margin for isolated margin trading`automatic`: Auto transfers`quick_margin`: Quick Margin Mode (For new accounts, including subaccounts, some defaults will be `automatic`, and others will be `quick_margin`) |
 | spotOffsetType | String | Risk offset type`1`: Spot-Derivatives(USDT) to be offsetted`2`: Spot-Derivatives(Coin) to be offsetted`3`: Only derivatives to be offsettedOnly applicable to `Portfolio margin`(Deprecated) |
