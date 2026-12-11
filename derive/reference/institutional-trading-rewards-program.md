@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.derive.xyz/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -113,8 +121,7 @@ The central limit order book is snapshotted randomly in 15-minute windows to eva
 
 * **Minimum quote size:** \$1K notional per side
 * **Delta range:** only options with a delta > 1 and \< 98 are included in scoring snapshots
-* **28-day notional trading volume:** > \$50M
-* **Trading volume share:** > 2%
+* **28-day notional trading volume:** > \$50M OR **Trading volume share:** > 2%
 
 ## Additional incentives
 

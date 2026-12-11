@@ -2,673 +2,673 @@
   "files": {
     "reference/overview.md": {
       "source_url": "https://docs.derive.xyz/reference/overview",
-      "hash": "89a5be1ee5df18b94b61d5181122595af322fd96eeddc98d57b8e5014b2c19a2",
-      "last_updated": "2026-12-04T19:40:30.389547"
+      "hash": "7a663f53106a300434cabb31fffce0e40a5889cd9f693aef5bec509ed02c1cb0",
+      "last_updated": "2026-12-11T04:16:45.975764"
     },
     "reference/session-keys.md": {
       "source_url": "https://docs.derive.xyz/reference/session-keys",
-      "hash": "33a335426afb1035c31b1c302f5d75c3a2866c44d1a7ad163dc577d108a20c1b",
-      "last_updated": "2026-12-04T19:40:39.065758"
+      "hash": "24e4f223fd91c8c08aafac91b204541ae1e1e8f1c60e9d6a47ae342d46d6d2c9",
+      "last_updated": "2026-12-11T04:16:51.101386"
     },
     "reference/rate-limits.md": {
       "source_url": "https://docs.derive.xyz/reference/rate-limits",
-      "hash": "31d52deb05f9cfaa85b737e59abb371351faf69dec5968dcba9fe678e5d5d8e3",
-      "last_updated": "2026-12-04T19:40:39.841534"
+      "hash": "068a86e6ca7164cc9f3925c283e051b5fc04a8ee6aff7faac19fe6c327b2ce3e",
+      "last_updated": "2026-12-11T04:16:51.825417"
     },
     "reference/protocol-constants.md": {
       "source_url": "https://docs.derive.xyz/reference/protocol-constants",
-      "hash": "3c83137a7c95ef59a0d3b95ba4a219d65188cfea51ed537cc5a3a29097c7e975",
-      "last_updated": "2026-12-04T19:40:41.246943"
+      "hash": "b5b500796862b9c407328fab6fcbf54b2d1ddcf2854373ba925ea1f2fc2e2134",
+      "last_updated": "2026-12-11T04:16:52.613659"
     },
     "reference/api-broker.md": {
       "source_url": "https://docs.derive.xyz/reference/api-broker",
-      "hash": "f4b24a669114f9ffa6ec23e5de13b322e4ef9da8e8443b0eaa6af73fcfd592ec",
-      "last_updated": "2026-12-04T19:40:43.408316"
+      "hash": "fc0a98992bb38be44f24e38f5a3e02b582b5f917408f1bf66077daa4ce3f4c95",
+      "last_updated": "2026-12-11T04:16:53.680830"
     },
     "reference/builder-fee.md": {
       "source_url": "https://docs.derive.xyz/reference/builder-fee",
-      "hash": "9926aef3289e04d4e9b79928d50b6fcd25fc9848d390a5cbc46eda0e49694d8a",
-      "last_updated": "2026-12-04T19:40:44.238831"
+      "hash": "86c56b22e68a1761c329e44c4844f74d2a6fba508e59cbb3d6dd4fb08da23aff",
+      "last_updated": "2026-12-11T04:16:54.429999"
     },
     "reference/institutional-trading-rewards-program.md": {
       "source_url": "https://docs.derive.xyz/reference/institutional-trading-rewards-program",
-      "hash": "3eaf18ac6782cadb2f9828fc38ad8b8947bc76826d160e626cf13c4829034663",
-      "last_updated": "2026-12-04T19:40:44.984153"
+      "hash": "58863bcb5f6f057659c6ab38baa35912f462db23d9b1678e16bafb7e7bd9c418",
+      "last_updated": "2026-12-11T04:16:55.154845"
     },
     "reference/post_public-get-all-currencies.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-all-currencies",
-      "hash": "0ceab4e14cc259a1c0ab5b292591cb7e82739738ea4215474322082f6c186d5f",
-      "last_updated": "2026-12-04T19:40:48.434697"
+      "hash": "d3bfcc7e590ff72f4c30d51756580ee4154a63db85bd4e9be1b006670df4f9aa",
+      "last_updated": "2026-12-11T04:16:58.209163"
     },
     "reference/post_public-get-instrument.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-instrument",
-      "hash": "61a8c3d579dea064cff26199b71ff353edc81847e0da59f96fd9be8ec756bbf9",
-      "last_updated": "2026-12-04T19:40:49.435219"
+      "hash": "b8048a679804506c54dc142da756fa526d2392da04ca45e31d75442c33fdbd3f",
+      "last_updated": "2026-12-11T04:16:59.284202"
     },
     "reference/post_public-get-all-instruments.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-all-instruments",
-      "hash": "3008c8036e7e3e93e3a731458e1182410527740cf47a946bc7f3a417de558b74",
-      "last_updated": "2026-12-04T19:40:50.382565"
+      "hash": "e5774f884d331beb539681631e313bc7420ee9eb80740ce12a7792d3c58b3192",
+      "last_updated": "2026-12-11T04:17:00.068650"
     },
     "reference/post_public-get-ticker.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-ticker",
-      "hash": "92f31e862c81cefff034685866b9219cb30d94ebc1e2beae7de4fa6b51f9aa81",
-      "last_updated": "2026-12-04T19:40:52.846946"
+      "hash": "8d32b7b5585590c32b673a87f7b42a855af2d001d05e83cb0ff47c9df95100da",
+      "last_updated": "2026-12-11T04:17:01.072388"
     },
     "reference/post_public-get-latest-signed-feeds.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-latest-signed-feeds",
-      "hash": "879157ba465862f65373c73ea0a5ccdc87cf4efaa11c7cfdeee5186ab5f0a870",
-      "last_updated": "2026-12-04T19:40:53.631156"
+      "hash": "660ab95bf6229935f702f952927c17f31db1b9a0a13c9a90eee036fab1112bd1",
+      "last_updated": "2026-12-11T04:17:01.795462"
     },
     "reference/post_public-get-option-settlement-prices.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-option-settlement-prices",
-      "hash": "8c3fbd8e0c4f4e7010fbba3a8402c9808a32f7b88863614264e2a96f744b4229",
-      "last_updated": "2026-12-04T19:40:54.458235"
+      "hash": "15fcb6d4e90f05c1dca34c8f30bd55a7da3a7c82095f3661dde678e78f6b542a",
+      "last_updated": "2026-12-11T04:17:02.640960"
     },
     "reference/post_public-get-funding-rate-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-funding-rate-history",
-      "hash": "35a0515d2017886abe4630cda62d3a8be769270cabacfd6114cc21386d71f284",
-      "last_updated": "2026-12-04T19:40:56.337933"
+      "hash": "a2b35cf316d9c6891aca16661f4eef052e22e35be7fe64aa4b3585f2ac6181d2",
+      "last_updated": "2026-12-11T04:17:04.030852"
     },
     "reference/post_public-get-trade-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-trade-history",
-      "hash": "1cab0596265bdc4ce9f9f6d1ce47ec9f1cd4493c0c2b39d344303baa7ac0fbee",
-      "last_updated": "2026-12-04T19:40:57.157288"
+      "hash": "426bec634e931fc7499c42347d36a83f8de6cd74c8380025be0691dcbf4e5e17",
+      "last_updated": "2026-12-11T04:17:04.926478"
     },
     "reference/post_public-get-liquidation-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-liquidation-history",
-      "hash": "dbd9edfb59e6074088ee88e8d914662d7e26d7f4f94617ecb983f7f2cfb9843b",
-      "last_updated": "2026-12-04T19:40:59.861186"
+      "hash": "f040392bfede096a981a13daf72e9a91c7e4753e379f7ecf7b9261803ea8eddb",
+      "last_updated": "2026-12-11T04:17:06.121189"
     },
     "reference/post_public-get-interest-rate-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-interest-rate-history",
-      "hash": "d969baa6f9995a6cc3e94f21b04e3f5ac1965eea893e75f8894764c6f7e13099",
-      "last_updated": "2026-12-04T19:41:00.894287"
+      "hash": "2d08f5cc6cd17ff411ffcd6e72c3c43bce86275576bb8c76691bff0f3aec5d95",
+      "last_updated": "2026-12-11T04:17:06.841889"
     },
     "reference/post_public-get-transaction.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-transaction",
-      "hash": "c90c89b87fe6d8b539028303c1192678f82cd74e8a303e8d5e232ded86d7fcae",
-      "last_updated": "2026-12-04T19:41:01.693051"
+      "hash": "f7b89ac57c08bd80294ec5b1ff51bd35e95082c86b68d46740a1c09f797f62ec",
+      "last_updated": "2026-12-11T04:17:08.207840"
     },
     "reference/post_public-get-margin.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-margin",
-      "hash": "800c40263fb76f0445017d9ac8b0d983dc12683d1f74a250a27a0a340b86313e",
-      "last_updated": "2026-12-04T19:41:02.440975"
+      "hash": "896b06139481444f85c3a38ac40468abeba40845659c0c65deac2919fd17a46a",
+      "last_updated": "2026-12-11T04:17:08.923540"
     },
     "reference/post_public-margin-watch.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-margin-watch",
-      "hash": "b9abf65cea7ab9cba8799189b8444d6f656d514fca902c7717f4abbd82fdf7d6",
-      "last_updated": "2026-12-04T19:41:03.236519"
+      "hash": "2259c037e8fe6b0fd742fb889dfcecf67df6f16906c1c13090feda60ededc46a",
+      "last_updated": "2026-12-11T04:17:09.682345"
     },
     "reference/post_public-get-time.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-time",
-      "hash": "38d9de171d281bb4217ee121f2d6a385e8d236ed0e0834d4f2a248e0989ea7dc",
-      "last_updated": "2026-12-04T19:41:09.942891"
+      "hash": "a19ee0ab0efbb50429eded73b4bf7b205e1bbbc570a47c8f9b3ab1a2431fd594",
+      "last_updated": "2026-12-11T04:17:12.961891"
     },
     "reference/post_public-get-live-incidents.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-live-incidents",
-      "hash": "0ae0ef2dfa6b3b98ab31fe990de637a22d35bcada613efa893b8271b9d09d591",
-      "last_updated": "2026-12-04T19:41:10.877287"
+      "hash": "f3a15ddefe7e80f10f84635ee538c3a762ff85261d929cbcdb821c24160e23c7",
+      "last_updated": "2026-12-11T04:17:13.683326"
     },
     "reference/post_public-get-maker-programs.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-maker-programs",
-      "hash": "a24f47177327ea85313e8edddfeb9e02e804a82460d6785f2523de55885851ff",
-      "last_updated": "2026-12-04T19:41:11.772370"
+      "hash": "b872fe5a85da2139dfb7adcf4fa5963fe52971b4fae56ba1439f9adbe8f785fc",
+      "last_updated": "2026-12-11T04:17:14.380899"
     },
     "reference/post_public-get-maker-program-scores.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-maker-program-scores",
-      "hash": "716d18c96ba0f5782088b3d2d0c5a82d924e1867083d11f95994d03305e639d0",
-      "last_updated": "2026-12-04T19:41:12.566143"
+      "hash": "b5e67560d1224126b5182e48f375d5276ce6d6aa409f54d661266863a2284c60",
+      "last_updated": "2026-12-11T04:17:15.314362"
     },
     "reference/post_public-get-referral-performance.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-referral-performance",
-      "hash": "aa1a4f36623ec4bc9d12268495ba98f42b99caecc8e44b21d04d21877f5a2124",
-      "last_updated": "2026-12-04T19:41:13.409477"
+      "hash": "462fff2574aadbe1585673f9a88de5a82f616150378c67d5e84c1c1612b57eae",
+      "last_updated": "2026-12-11T04:17:16.088699"
     },
     "reference/post_private-get-account.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-account",
-      "hash": "74329b243162eb555c184f55f1a932dfe95a032c1aa9ceedf794884e99a763fa",
-      "last_updated": "2026-12-04T19:41:15.779532"
+      "hash": "a697f727de0c90e26ff9a2b24533358a9f02812b1ed741c6c3d3fb39a9a9219a",
+      "last_updated": "2026-12-11T04:17:17.073700"
     },
     "reference/post_private-get-subaccount.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-subaccount",
-      "hash": "5266d9dc48d91422edcd8e165412d13677f34a5b0559335d3d934383c95cc630",
-      "last_updated": "2026-12-04T19:41:17.083302"
+      "hash": "11ec6bba8a421765ebe7e4b5185ca9309a8f922b27322622950c7ca5acc398cc",
+      "last_updated": "2026-12-11T04:17:18.108369"
     },
     "reference/post_private-get-subaccounts.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-subaccounts",
-      "hash": "d9f81f1c64461a1dfba77eb359c0e4cea7c0935625f3eca1cb12f14efea7d8dc",
-      "last_updated": "2026-12-04T19:41:17.906442"
+      "hash": "db2f4878f482b27a7095639bf350fa6c3b211161bf0f464e598aa709190a1800",
+      "last_updated": "2026-12-11T04:17:18.930833"
     },
     "reference/post_private-get-all-portfolios.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-all-portfolios",
-      "hash": "77871be834037167a493f68c1eaf9a5453865739424930c8821b1f9abfe39f3b",
-      "last_updated": "2026-12-04T19:41:18.817084"
+      "hash": "629c9918d7d3464223984ee025896d3bea47a333ea1d1c84672c00035ff6500e",
+      "last_updated": "2026-12-11T04:17:19.697886"
     },
     "reference/post_private-change-subaccount-label.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-change-subaccount-label",
-      "hash": "047bb0979891b8296d69c22ba12839edc25ede4a9d89586f0a47aadb97cceaa9",
-      "last_updated": "2026-12-04T19:41:19.692478"
+      "hash": "81651fbbeb52d86ec2b72e88c3b8fa683f39e7b727c844d9000726b70235b1d0",
+      "last_updated": "2026-12-11T04:17:20.447655"
     },
     "reference/post_private-withdraw.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-withdraw",
-      "hash": "0c2f7e2e29c0e940d6192efe4c510f71c5392d0378819addf7b28b2a7ad25724",
-      "last_updated": "2026-12-04T19:41:23.270140"
+      "hash": "0bd1d747dcc8956933c2514546822a1bd483a2518e124cba675048b565aaae0c",
+      "last_updated": "2026-12-11T04:17:22.033065"
     },
     "reference/post_private-transfer-positions.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-transfer-positions",
-      "hash": "2e705109a070bb680532ee324621cfb7b048e8d47d5646fccabe713015b4160b",
-      "last_updated": "2026-12-04T19:41:25.047438"
+      "hash": "09d39f4a2c92e49bd207bc9fc6dcea27bdeafd4e34e5c89fff2d63f356a1c8cf",
+      "last_updated": "2026-12-11T04:17:23.445547"
     },
     "reference/post_private-order.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-order",
-      "hash": "bf703b2e2dd0e8b880381c233b7a9bc8f78bc9064e3874fb12fb67d740a766da",
-      "last_updated": "2026-12-04T19:41:25.953228"
+      "hash": "e1bcc1c51241e87d52b2da892fafd392711716a34747aaac2873cd4d0d48a91b",
+      "last_updated": "2026-12-11T04:17:24.119390"
     },
     "reference/post_private-replace.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-replace",
-      "hash": "6ba42e648edde7f744003608b3f998c56b3f8d1ac4e2fa261eb0bcf9e7258eef",
-      "last_updated": "2026-12-04T19:41:26.821437"
+      "hash": "d5cddc93d69f4e2d64e93f648cb694d0b64b7f894ec6981ef23f8d6a44c1f098",
+      "last_updated": "2026-12-11T04:17:24.842896"
     },
     "reference/post_private-get-order.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-order",
-      "hash": "fa9fe8e9b1004d0abc187474156dea9d619fcab4dc4da779de64e4bb86cd3abf",
-      "last_updated": "2026-12-04T19:41:28.312404"
+      "hash": "f04270a9e41e6e9b850db2d5250079121c560f4a5387ec42d13ac092113c9ab5",
+      "last_updated": "2026-12-11T04:17:25.833464"
     },
     "reference/post_private-get-open-orders.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-open-orders",
-      "hash": "af12ffd283b817d34b96e510887d39392b029dc084d97eaf94597d4e3ebd1d93",
-      "last_updated": "2026-12-04T19:41:29.559657"
+      "hash": "9cf12aaa5d4902dc356c5cce3b1fbdff37368db6f2400bd7e96d814ea6749f89",
+      "last_updated": "2026-12-11T04:17:26.821212"
     },
     "reference/post_private-cancel.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel",
-      "hash": "6f29c0d7c30da91f4398beef42d251e0367f70d72c4cf33322ffec36f17e0e63",
-      "last_updated": "2026-12-04T19:41:30.448413"
+      "hash": "5e47c4c7c1ecf5b5415cffe2685a1b046100c44be1b84a752dc691f79535f053",
+      "last_updated": "2026-12-11T04:17:27.623142"
     },
     "reference/post_private-cancel-by-label.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-by-label",
-      "hash": "15c91db196fb87e51e10620fbc8f5c41b04c833b7d2d20d58cc4a29e30f81a5d",
-      "last_updated": "2026-12-04T19:41:31.282403"
+      "hash": "e8004f6b0926492fc74f3d8adb779d60c090b91d5749925023a0609e210a9654",
+      "last_updated": "2026-12-11T04:17:28.396655"
     },
     "reference/post_private-cancel-by-nonce.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-by-nonce",
-      "hash": "6f378ab1a7f742280eb8a38bb8a3f74780d4dcabaa442047ed19a5e480d6bc04",
-      "last_updated": "2026-12-04T19:41:32.119616"
+      "hash": "1d7148663709ccaff6061c7bdc9cbd28b59498ab5ac03b24b227a2e433aed3d9",
+      "last_updated": "2026-12-11T04:17:29.109271"
     },
     "reference/post_private-cancel-by-instrument.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-by-instrument",
-      "hash": "0b2eeb00982c392c077ce49465a2f9df1905a6de3be52e299b04eae7376ea45d",
-      "last_updated": "2026-12-04T19:41:32.975425"
+      "hash": "7fcbf048c9e8d0dd951a5bb39d4b459db4df27def5acc1268f0fa9dfa51024ac",
+      "last_updated": "2026-12-11T04:17:29.834827"
     },
     "reference/post_private-cancel-all.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-all",
-      "hash": "a83ab487ef8af9f44e1d72e218cc99fccbf99ae2bc37955fad7c651e40a20366",
-      "last_updated": "2026-12-04T19:41:33.810734"
+      "hash": "7cef948386064123592f9f509a43db85ee5dcccf9d41ab9ebcdeac786f935a4d",
+      "last_updated": "2026-12-11T04:17:30.545837"
     },
     "reference/post_private-cancel-trigger-order.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-trigger-order",
-      "hash": "fb7769e8030b136dd6fcfbe055ccf74954a776005298f1edf0b6029bcf1e21d5",
-      "last_updated": "2026-12-04T19:41:34.873796"
+      "hash": "666834148e1924242fcd004956c9ceec905e748a294c67e73ae11c984aeaae4f",
+      "last_updated": "2026-12-11T04:17:31.264327"
     },
     "reference/post_private-get-order-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-order-history",
-      "hash": "35ec4083a29c55e1b3578499892a446843cee16e87c64ae25160c8fbd244ad1f",
-      "last_updated": "2026-12-04T19:41:36.040391"
+      "hash": "0fef3757512404612615ee44f5a3099f778403e097665a6f050805c60c0dc5f8",
+      "last_updated": "2026-12-11T04:17:31.958799"
     },
     "reference/post_private-get-trade-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-trade-history",
-      "hash": "180fbea5407b30813e7d32b36ab8118ecec4925e6e8afaf255c6c9ce2518c951",
-      "last_updated": "2026-12-04T19:41:37.172904"
+      "hash": "903f0ba4ea1a943e67fbd96ab475afea967986dfc6e057eff7b5f505afee1396",
+      "last_updated": "2026-12-11T04:17:32.675116"
     },
     "reference/post_private-get-deposit-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-deposit-history",
-      "hash": "328cd8e60e6c4f33602bcef722b8fb5de15d6935bb66fa680af11737c02a643b",
-      "last_updated": "2026-12-04T19:41:37.973199"
+      "hash": "ebdafc1be5de7f590100af9ebd352d5b45ad2eb1787ffdbbe9fd01ed6db229d4",
+      "last_updated": "2026-12-11T04:17:33.402407"
     },
     "reference/post_private-get-withdrawal-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-withdrawal-history",
-      "hash": "120e165adcc6adffc1800d834d9f50d37dd928d603d7228a13a1df3548f885c3",
-      "last_updated": "2026-12-04T19:41:39.896006"
+      "hash": "40ff9692be916dbe35cd21e9e37dcea9ebb908d153cc81ba4c9db90c929756df",
+      "last_updated": "2026-12-11T04:17:34.177258"
     },
     "reference/post_private-send-rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-send-rfq",
-      "hash": "aebe97e98b750494fd23afb8edbdbb9ef868638103b2c5bf9461f6c8f5eb6b30",
-      "last_updated": "2026-12-04T19:41:41.001965"
+      "hash": "ba57de3715d047f0f7a022d1f0fb14032f625783533d98bf9afbdda95ef4c0b9",
+      "last_updated": "2026-12-11T04:17:34.892786"
     },
     "reference/post_private-cancel-rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-rfq",
-      "hash": "19897f0963912d9d68d98b4d576fde3d6cd775ba3592eaaf3fd7705509ab6722",
-      "last_updated": "2026-12-04T19:41:41.811529"
+      "hash": "3ba05205317bfc795848d29f8a17d96d7e6c6e0ec4d17a675c4432b98a92ab35",
+      "last_updated": "2026-12-11T04:17:35.605677"
     },
     "reference/post_private-cancel-batch-rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-batch-rfqs",
-      "hash": "a1a2e997221b0ef0d21947778d46ed98ffa0161cd699d0e87de419f34042b09d",
-      "last_updated": "2026-12-04T19:41:42.764946"
+      "hash": "c542e5da1246eb9530fcb03e0303185d6ea6399e013ac28bb074378d847f8c1b",
+      "last_updated": "2026-12-11T04:17:36.312217"
     },
     "reference/post_private-get-rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-rfqs",
-      "hash": "e291cab3e652b79f6780de6db75cc6d7a8d107bb1034472874749034a164c85a",
-      "last_updated": "2026-12-04T19:41:43.631778"
+      "hash": "c5aabb04547247cb2e725401fc0ce6e534f2204d0e73994b8e1ed53883aaa79b",
+      "last_updated": "2026-12-11T04:17:37.007595"
     },
     "reference/post_private-poll-rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-poll-rfqs",
-      "hash": "c67897525d3642fcff06bf528ee92031916ce29b54112e8c7c0e73e2eb843a8f",
-      "last_updated": "2026-12-04T19:41:44.603364"
+      "hash": "603b68b5fd3fd67100c96011ed6e912066d454c7a2eb0227bd4314f6bf4c25ad",
+      "last_updated": "2026-12-11T04:17:37.787956"
     },
     "reference/post_private-send-quote.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-send-quote",
-      "hash": "7c27d7e70a8ef5733108dc6061fa3e9060c95046f7aa2441c40f3a5f3125a0c7",
-      "last_updated": "2026-12-04T19:41:45.432012"
+      "hash": "c82bec25f030a355342a67abee18b7872e56d20add026c2d7c8974e73822755d",
+      "last_updated": "2026-12-11T04:17:38.502792"
     },
     "reference/post_private-cancel-quote.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-quote",
-      "hash": "3fc6654890dcf98562cf0a8751692b8cfdf9d92a2ae61102d6d7c279b742485d",
-      "last_updated": "2026-12-04T19:41:46.305702"
+      "hash": "c5ba4c4c7e3acff3f0681cac2e3627dd43085c4a91de50b5039a6251f997f4be",
+      "last_updated": "2026-12-11T04:17:39.230421"
     },
     "reference/post_private-cancel-batch-quotes.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-batch-quotes",
-      "hash": "c705819b72e326dd40b83f08cbf13f864c71a618cff55299f4a5a1e31d488d93",
-      "last_updated": "2026-12-04T19:41:47.141612"
+      "hash": "198c600c797f0e655733836e79d8675187f1b04564bc2ca63871e4e03f30454e",
+      "last_updated": "2026-12-11T04:17:39.967716"
     },
     "reference/post_private-get-quotes.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-quotes",
-      "hash": "01d2bb8e04f820c250c546d973644c3b3b00daee4082ff6926e3dcecf71b9551",
-      "last_updated": "2026-12-04T19:41:48.106119"
+      "hash": "48f7ca4cdffa6624ee88327c42c053dbef3c35ebfb4b8564724aaded17941e21",
+      "last_updated": "2026-12-11T04:17:40.693358"
     },
     "reference/post_private-poll-quotes.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-poll-quotes",
-      "hash": "19df471a8dd1e77a28eea60171f204c68bcb5b92c25158aa742a2e8f1a809d03",
-      "last_updated": "2026-12-04T19:41:48.935661"
+      "hash": "e411a8019f000032e7ce2ae87ab789fd4a21a306dcaa1efb0f58b9cfffa95595",
+      "last_updated": "2026-12-11T04:17:41.404561"
     },
     "reference/post_private-execute-quote.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-execute-quote",
-      "hash": "39c426021850a897c270fe5e5ccb70e2bdd294d71fccffe582d6b6f1695233b5",
-      "last_updated": "2026-12-04T19:41:49.694149"
+      "hash": "13948d10535f446dee6b75843f6036a37dc8d278609222fbeda6b76812e1c38a",
+      "last_updated": "2026-12-11T04:17:42.106711"
     },
     "reference/post_private-rfq-get-best-quote.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-rfq-get-best-quote",
-      "hash": "9b6d09d4120f5aa8310321d3ce3b1e967c877071c102d21fdefbe63cae1d3671",
-      "last_updated": "2026-12-04T19:41:50.555338"
+      "hash": "a167cd40ab2d57cd180b2e2d3a9cc7992d055fe265eb50a8b343142350a6b94d",
+      "last_updated": "2026-12-11T04:17:42.911398"
     },
     "reference/post_private-get-margin.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-margin",
-      "hash": "c1078cad8452235127fa329632c1d18a4f55660ce626f9941fa296e4f0d24238",
-      "last_updated": "2026-12-04T19:41:51.505474"
+      "hash": "3746c65540870b655afccdd75f27e4c3a44f31f0c4416ee5112612a907ece3d1",
+      "last_updated": "2026-12-11T04:17:43.721468"
     },
     "reference/post_private-get-collaterals.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-collaterals",
-      "hash": "e6e4f4333917870b341fa37da1f8c2e1599d10c437e9fdf313025b077a3a57e7",
-      "last_updated": "2026-12-04T19:41:52.349115"
+      "hash": "4f6c2f1ddbdd3557c601ff32774489fbba3230af130d0327bbb8435001c10d2d",
+      "last_updated": "2026-12-11T04:17:44.496820"
     },
     "reference/post_private-get-positions.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-positions",
-      "hash": "243463be3dda2a7da2c6245aa67ddb66ec975805700b0daf02f9ce03f39f3b2e",
-      "last_updated": "2026-12-04T19:41:53.135905"
+      "hash": "28f5b5f518553a49a8a19a0eb01aa7b7af2d5a2656768edc5a583c354357a608",
+      "last_updated": "2026-12-11T04:17:45.198902"
     },
     "reference/post_private-get-subaccount-value-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-subaccount-value-history",
-      "hash": "fdb7a1d5b4cfc3960336313583441070e6877f8ab8eecd06c6a3d1d00a317521",
-      "last_updated": "2026-12-04T19:41:54.355512"
+      "hash": "31de0df3c144a3d667256515d2116a77cf93918a00d2483b5286e31ceb3d6b1d",
+      "last_updated": "2026-12-11T04:17:46.200722"
     },
     "reference/post_private-get-funding-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-funding-history",
-      "hash": "975fc93e4a76b9c49f83decc18513bf08f2f6b38d0a9d71d4a19640ee4ffae76",
-      "last_updated": "2026-12-04T19:41:55.568280"
+      "hash": "88e65849ee15e4f5a2515ed4786f43b99a065234d70a3865b86f18b9d2409443",
+      "last_updated": "2026-12-11T04:17:47.212656"
     },
     "reference/post_private-get-interest-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-interest-history",
-      "hash": "45527250ce2c06c54f56d3102e9e5d51782c6a726f713b772ed8e6935f7e1a56",
-      "last_updated": "2026-12-04T19:41:56.579278"
+      "hash": "bf98ad5591fc6c1685ae068bf0ffdca6b106a30e256f53fe32363eeafc04568b",
+      "last_updated": "2026-12-11T04:17:47.954772"
     },
     "reference/post_private-get-erc20-transfer-history.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-erc20-transfer-history",
-      "hash": "5151fdd688c6743ea85f17a65f4a8e62ceddf697f8749a1d06f64089597e1205",
-      "last_updated": "2026-12-04T19:41:57.553803"
+      "hash": "70757a1c44a170dbdc91d09efe60ffd500cfb3958f3745ceda709f810016099f",
+      "last_updated": "2026-12-11T04:17:48.672102"
     },
     "reference/post_private-liquidate.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-liquidate",
-      "hash": "996b753a59d0dc5732eda645885dbdd3c58e431a6f53f64143295bfce55465d7",
-      "last_updated": "2026-12-04T19:41:59.654613"
+      "hash": "14c4bea48d10fc4e00d51da71345f74cd903d8fc1b10d2fd9db0f01883e32d6f",
+      "last_updated": "2026-12-11T04:17:49.764394"
     },
     "reference/post_private-session-keys.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-session-keys",
-      "hash": "00b21560b19da1663206c6772ecf93c6de6566616fb9e342d7127cde4f17d04b",
-      "last_updated": "2026-12-04T19:42:01.733938"
+      "hash": "522a6e3edbf14237ee1f8b207e9ccb6716edd6101e739390eb2bb8607c3cb953",
+      "last_updated": "2026-12-11T04:17:50.957229"
     },
     "reference/post_private-edit-session-key.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-edit-session-key",
-      "hash": "feaddb1583c556f7a743d034cc3c7193219841477008f13c5e4016fdee767acb",
-      "last_updated": "2026-12-04T19:42:02.716305"
+      "hash": "c1fb9b5968aba9b90fac59e498ae70a92aa355c91a3f9cbc847a067ebc77bc14",
+      "last_updated": "2026-12-11T04:17:51.856252"
     },
     "reference/post_private-get-mmp-config.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-mmp-config",
-      "hash": "deda50dd63c34ac8c4c021ee78b05e5b7a5f321b1450a0a070cfc1ac5e8c9a0a",
-      "last_updated": "2026-12-04T19:42:04.036233"
+      "hash": "3091b185005232efdbd3a5539f2b70540e3d95516ed3885204e811545f88ca85",
+      "last_updated": "2026-12-11T04:17:53.100320"
     },
     "reference/post_private-set-mmp-config.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-set-mmp-config",
-      "hash": "e852c10ca1890d66bed039b9cf828f6154e758fc2485053cfb0c1d6bb771e324",
-      "last_updated": "2026-12-04T19:42:04.823505"
+      "hash": "1308dc7d61623675f51f2ba352e43179a1ce7222f564081c578e177b72d1bf8f",
+      "last_updated": "2026-12-11T04:17:53.878663"
     },
     "reference/post_private-reset-mmp.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-reset-mmp",
-      "hash": "9d34cf03be1093879b9ece51f8e6fabf4c327022ce58897a333965463650f552",
-      "last_updated": "2026-12-04T19:42:05.756104"
+      "hash": "7a9837b00254966c9c36988213b281019d4efbb50545a57ef4fb17482d90c0f5",
+      "last_updated": "2026-12-11T04:17:54.740568"
     },
     "reference/post_private-cancel-all-trigger-orders.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-all-trigger-orders",
-      "hash": "1a4936b8e5c9cc42b8c51e67eb58628e6dab67a8a62b13e837343cdcc1e86d80",
-      "last_updated": "2026-12-04T19:42:07.032664"
+      "hash": "692ef12529fccb7ec3aab77749aa8acd59bf6ccc165f75483d5880d85591f459",
+      "last_updated": "2026-12-11T04:17:56.634376"
     },
     "reference/public-get_instrument.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_instrument",
-      "hash": "61a8c3d579dea064cff26199b71ff353edc81847e0da59f96fd9be8ec756bbf9",
-      "last_updated": "2026-12-04T19:42:16.610805"
+      "hash": "b8048a679804506c54dc142da756fa526d2392da04ca45e31d75442c33fdbd3f",
+      "last_updated": "2026-12-11T04:18:03.409741"
     },
     "reference/public-get_all_instruments.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_all_instruments",
-      "hash": "3008c8036e7e3e93e3a731458e1182410527740cf47a946bc7f3a417de558b74",
-      "last_updated": "2026-12-04T19:42:17.370107"
+      "hash": "e5774f884d331beb539681631e313bc7420ee9eb80740ce12a7792d3c58b3192",
+      "last_updated": "2026-12-11T04:18:04.111867"
     },
     "reference/public-get_ticker.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_ticker",
-      "hash": "92f31e862c81cefff034685866b9219cb30d94ebc1e2beae7de4fa6b51f9aa81",
-      "last_updated": "2026-12-04T19:42:19.349296"
+      "hash": "8d32b7b5585590c32b673a87f7b42a855af2d001d05e83cb0ff47c9df95100da",
+      "last_updated": "2026-12-11T04:18:06.433533"
     },
     "reference/public-get_tickers.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_tickers",
-      "hash": "cbc8dce943f7a6772daa116649c3e7d1711e01972b4973c598bb89391f2928ab",
-      "last_updated": "2026-12-04T19:42:20.784501"
+      "hash": "99c189b889f22ac7a77e5556c60409162bad90d06261871d155c94d6aaef00c7",
+      "last_updated": "2026-12-11T04:18:07.260605"
     },
     "reference/public-get_option_settlement_prices.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_option_settlement_prices",
-      "hash": "8c3fbd8e0c4f4e7010fbba3a8402c9808a32f7b88863614264e2a96f744b4229",
-      "last_updated": "2026-12-04T19:42:23.079843"
+      "hash": "15fcb6d4e90f05c1dca34c8f30bd55a7da3a7c82095f3661dde678e78f6b542a",
+      "last_updated": "2026-12-11T04:18:08.443031"
     },
     "reference/public-get_liquidation_history.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_liquidation_history",
-      "hash": "dbd9edfb59e6074088ee88e8d914662d7e26d7f4f94617ecb983f7f2cfb9843b",
-      "last_updated": "2026-12-04T19:42:27.781805"
+      "hash": "f040392bfede096a981a13daf72e9a91c7e4753e379f7ecf7b9261803ea8eddb",
+      "last_updated": "2026-12-11T04:18:11.381950"
     },
     "reference/public-get_transaction.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_transaction",
-      "hash": "c90c89b87fe6d8b539028303c1192678f82cd74e8a303e8d5e232ded86d7fcae",
-      "last_updated": "2026-12-04T19:42:29.001273"
+      "hash": "f7b89ac57c08bd80294ec5b1ff51bd35e95082c86b68d46740a1c09f797f62ec",
+      "last_updated": "2026-12-11T04:18:12.348720"
     },
     "reference/public-get_margin.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_margin",
-      "hash": "800c40263fb76f0445017d9ac8b0d983dc12683d1f74a250a27a0a340b86313e",
-      "last_updated": "2026-12-04T19:42:30.048489"
+      "hash": "896b06139481444f85c3a38ac40468abeba40845659c0c65deac2919fd17a46a",
+      "last_updated": "2026-12-11T04:18:13.050893"
     },
     "reference/public-margin_watch.md": {
       "source_url": "https://docs.derive.xyz/reference/public-margin_watch",
-      "hash": "b9abf65cea7ab9cba8799189b8444d6f656d514fca902c7717f4abbd82fdf7d6",
-      "last_updated": "2026-12-04T19:42:30.827786"
+      "hash": "2259c037e8fe6b0fd742fb889dfcecf67df6f16906c1c13090feda60ededc46a",
+      "last_updated": "2026-12-11T04:18:13.716533"
     },
     "reference/public-get_live_incidents.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_live_incidents",
-      "hash": "0ae0ef2dfa6b3b98ab31fe990de637a22d35bcada613efa893b8271b9d09d591",
-      "last_updated": "2026-12-04T19:42:51.152046"
+      "hash": "f3a15ddefe7e80f10f84635ee538c3a762ff85261d929cbcdb821c24160e23c7",
+      "last_updated": "2026-12-11T04:18:23.576822"
     },
     "reference/public-get_maker_program_scores.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_maker_program_scores",
-      "hash": "716d18c96ba0f5782088b3d2d0c5a82d924e1867083d11f95994d03305e639d0",
-      "last_updated": "2026-12-04T19:42:51.986112"
+      "hash": "b5e67560d1224126b5182e48f375d5276ce6d6aa409f54d661266863a2284c60",
+      "last_updated": "2026-12-11T04:18:24.254846"
     },
     "reference/public-get_maker_programs.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_maker_programs",
-      "hash": "a24f47177327ea85313e8edddfeb9e02e804a82460d6785f2523de55885851ff",
-      "last_updated": "2026-12-04T19:42:52.677512"
+      "hash": "b872fe5a85da2139dfb7adcf4fa5963fe52971b4fae56ba1439f9adbe8f785fc",
+      "last_updated": "2026-12-11T04:18:24.931683"
     },
     "reference/public-get_referral_performance.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_referral_performance",
-      "hash": "aa1a4f36623ec4bc9d12268495ba98f42b99caecc8e44b21d04d21877f5a2124",
-      "last_updated": "2026-12-04T19:42:54.613983"
+      "hash": "462fff2574aadbe1585673f9a88de5a82f616150378c67d5e84c1c1612b57eae",
+      "last_updated": "2026-12-11T04:18:26.540025"
     },
     "reference/public-get_time.md": {
       "source_url": "https://docs.derive.xyz/reference/public-get_time",
-      "hash": "38d9de171d281bb4217ee121f2d6a385e8d236ed0e0834d4f2a248e0989ea7dc",
-      "last_updated": "2026-12-04T19:42:56.637149"
+      "hash": "a19ee0ab0efbb50429eded73b4bf7b205e1bbbc570a47c8f9b3ab1a2431fd594",
+      "last_updated": "2026-12-11T04:18:28.146255"
     },
     "reference/private-get_account.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_account",
-      "hash": "74329b243162eb555c184f55f1a932dfe95a032c1aa9ceedf794884e99a763fa",
-      "last_updated": "2026-12-04T19:43:03.222187"
+      "hash": "a697f727de0c90e26ff9a2b24533358a9f02812b1ed741c6c3d3fb39a9a9219a",
+      "last_updated": "2026-12-11T04:18:32.104048"
     },
     "reference/private-change_subaccount_label.md": {
       "source_url": "https://docs.derive.xyz/reference/private-change_subaccount_label",
-      "hash": "047bb0979891b8296d69c22ba12839edc25ede4a9d89586f0a47aadb97cceaa9",
-      "last_updated": "2026-12-04T19:43:03.972951"
+      "hash": "81651fbbeb52d86ec2b72e88c3b8fa683f39e7b727c844d9000726b70235b1d0",
+      "last_updated": "2026-12-11T04:18:32.804533"
     },
     "reference/private-get_all_portfolios.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_all_portfolios",
-      "hash": "77871be834037167a493f68c1eaf9a5453865739424930c8821b1f9abfe39f3b",
-      "last_updated": "2026-12-04T19:43:04.714200"
+      "hash": "629c9918d7d3464223984ee025896d3bea47a333ea1d1c84672c00035ff6500e",
+      "last_updated": "2026-12-11T04:18:33.486519"
     },
     "reference/private-cancel.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel",
-      "hash": "6f29c0d7c30da91f4398beef42d251e0367f70d72c4cf33322ffec36f17e0e63",
-      "last_updated": "2026-12-04T19:43:06.300338"
+      "hash": "5e47c4c7c1ecf5b5415cffe2685a1b046100c44be1b84a752dc691f79535f053",
+      "last_updated": "2026-12-11T04:18:34.752562"
     },
     "reference/private-cancel_by_label.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_by_label",
-      "hash": "15c91db196fb87e51e10620fbc8f5c41b04c833b7d2d20d58cc4a29e30f81a5d",
-      "last_updated": "2026-12-04T19:43:08.423691"
+      "hash": "e8004f6b0926492fc74f3d8adb779d60c090b91d5749925023a0609e210a9654",
+      "last_updated": "2026-12-11T04:18:36.615865"
     },
     "reference/private-get_subaccount.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_subaccount",
-      "hash": "5266d9dc48d91422edcd8e165412d13677f34a5b0559335d3d934383c95cc630",
-      "last_updated": "2026-12-04T19:43:09.119905"
+      "hash": "11ec6bba8a421765ebe7e4b5185ca9309a8f922b27322622950c7ca5acc398cc",
+      "last_updated": "2026-12-11T04:18:37.299245"
     },
     "reference/private-get_subaccounts.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_subaccounts",
-      "hash": "d9f81f1c64461a1dfba77eb359c0e4cea7c0935625f3eca1cb12f14efea7d8dc",
-      "last_updated": "2026-12-04T19:43:10.157363"
+      "hash": "db2f4878f482b27a7095639bf350fa6c3b211161bf0f464e598aa709190a1800",
+      "last_updated": "2026-12-11T04:18:38.237716"
     },
     "reference/private-cancel_by_nonce.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_by_nonce",
-      "hash": "6f378ab1a7f742280eb8a38bb8a3f74780d4dcabaa442047ed19a5e480d6bc04",
-      "last_updated": "2026-12-04T19:43:11.279213"
+      "hash": "1d7148663709ccaff6061c7bdc9cbd28b59498ab5ac03b24b227a2e433aed3d9",
+      "last_updated": "2026-12-11T04:18:38.910048"
     },
     "reference/private-cancel_by_instrument.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_by_instrument",
-      "hash": "0b2eeb00982c392c077ce49465a2f9df1905a6de3be52e299b04eae7376ea45d",
-      "last_updated": "2026-12-04T19:43:12.012944"
+      "hash": "7fcbf048c9e8d0dd951a5bb39d4b459db4df27def5acc1268f0fa9dfa51024ac",
+      "last_updated": "2026-12-11T04:18:39.635014"
     },
     "reference/private-cancel_trigger_order.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_trigger_order",
-      "hash": "fb7769e8030b136dd6fcfbe055ccf74954a776005298f1edf0b6029bcf1e21d5",
-      "last_updated": "2026-12-04T19:43:12.808911"
+      "hash": "666834148e1924242fcd004956c9ceec905e748a294c67e73ae11c984aeaae4f",
+      "last_updated": "2026-12-11T04:18:40.339021"
     },
     "reference/private-cancel_batch_rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_batch_rfqs",
-      "hash": "a1a2e997221b0ef0d21947778d46ed98ffa0161cd699d0e87de419f34042b09d",
-      "last_updated": "2026-12-04T19:43:13.561912"
+      "hash": "c542e5da1246eb9530fcb03e0303185d6ea6399e013ac28bb074378d847f8c1b",
+      "last_updated": "2026-12-11T04:18:41.051384"
     },
     "reference/private-cancel_rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_rfq",
-      "hash": "19897f0963912d9d68d98b4d576fde3d6cd775ba3592eaaf3fd7705509ab6722",
-      "last_updated": "2026-12-04T19:43:14.311846"
+      "hash": "3ba05205317bfc795848d29f8a17d96d7e6c6e0ec4d17a675c4432b98a92ab35",
+      "last_updated": "2026-12-11T04:18:41.780813"
     },
     "reference/private-get_order.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_order",
-      "hash": "fa9fe8e9b1004d0abc187474156dea9d619fcab4dc4da779de64e4bb86cd3abf",
-      "last_updated": "2026-12-04T19:43:15.044998"
+      "hash": "f04270a9e41e6e9b850db2d5250079121c560f4a5387ec42d13ac092113c9ab5",
+      "last_updated": "2026-12-11T04:18:42.502866"
     },
     "reference/private-get_open_orders.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_open_orders",
-      "hash": "af12ffd283b817d34b96e510887d39392b029dc084d97eaf94597d4e3ebd1d93",
-      "last_updated": "2026-12-04T19:43:15.784372"
+      "hash": "9cf12aaa5d4902dc356c5cce3b1fbdff37368db6f2400bd7e96d814ea6749f89",
+      "last_updated": "2026-12-11T04:18:43.222488"
     },
     "reference/private-get_deposit_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_deposit_history",
-      "hash": "328cd8e60e6c4f33602bcef722b8fb5de15d6935bb66fa680af11737c02a643b",
-      "last_updated": "2026-12-04T19:43:16.873012"
+      "hash": "ebdafc1be5de7f590100af9ebd352d5b45ad2eb1787ffdbbe9fd01ed6db229d4",
+      "last_updated": "2026-12-11T04:18:44.200835"
     },
     "reference/private-cancel_quote.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_quote",
-      "hash": "3fc6654890dcf98562cf0a8751692b8cfdf9d92a2ae61102d6d7c279b742485d",
-      "last_updated": "2026-12-04T19:43:17.600187"
+      "hash": "c5ba4c4c7e3acff3f0681cac2e3627dd43085c4a91de50b5039a6251f997f4be",
+      "last_updated": "2026-12-11T04:18:44.878887"
     },
     "reference/private-order.md": {
       "source_url": "https://docs.derive.xyz/reference/private-order",
-      "hash": "bf703b2e2dd0e8b880381c233b7a9bc8f78bc9064e3874fb12fb67d740a766da",
-      "last_updated": "2026-12-04T19:43:18.360457"
+      "hash": "e1bcc1c51241e87d52b2da892fafd392711716a34747aaac2873cd4d0d48a91b",
+      "last_updated": "2026-12-11T04:18:45.568187"
     },
     "reference/private-cancel_batch_quotes.md": {
       "source_url": "https://docs.derive.xyz/reference/private-cancel_batch_quotes",
-      "hash": "c705819b72e326dd40b83f08cbf13f864c71a618cff55299f4a5a1e31d488d93",
-      "last_updated": "2026-12-04T19:43:20.178673"
+      "hash": "198c600c797f0e655733836e79d8675187f1b04564bc2ca63871e4e03f30454e",
+      "last_updated": "2026-12-11T04:18:46.261876"
     },
     "reference/private-get_order_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_order_history",
-      "hash": "35ec4083a29c55e1b3578499892a446843cee16e87c64ae25160c8fbd244ad1f",
-      "last_updated": "2026-12-04T19:43:22.472216"
+      "hash": "0fef3757512404612615ee44f5a3099f778403e097665a6f050805c60c0dc5f8",
+      "last_updated": "2026-12-11T04:18:47.723405"
     },
     "reference/private-replace.md": {
       "source_url": "https://docs.derive.xyz/reference/private-replace",
-      "hash": "6ba42e648edde7f744003608b3f998c56b3f8d1ac4e2fa261eb0bcf9e7258eef",
-      "last_updated": "2026-12-04T19:43:23.859876"
+      "hash": "d5cddc93d69f4e2d64e93f648cb694d0b64b7f894ec6981ef23f8d6a44c1f098",
+      "last_updated": "2026-12-11T04:18:49.386297"
     },
     "reference/private-execute_quote.md": {
       "source_url": "https://docs.derive.xyz/reference/private-execute_quote",
-      "hash": "39c426021850a897c270fe5e5ccb70e2bdd294d71fccffe582d6b6f1695233b5",
-      "last_updated": "2026-12-04T19:43:24.577631"
+      "hash": "13948d10535f446dee6b75843f6036a37dc8d278609222fbeda6b76812e1c38a",
+      "last_updated": "2026-12-11T04:18:50.058070"
     },
     "reference/private-withdraw.md": {
       "source_url": "https://docs.derive.xyz/reference/private-withdraw",
-      "hash": "0c2f7e2e29c0e940d6192efe4c510f71c5392d0378819addf7b28b2a7ad25724",
-      "last_updated": "2026-12-04T19:43:27.470976"
+      "hash": "0bd1d747dcc8956933c2514546822a1bd483a2518e124cba675048b565aaae0c",
+      "last_updated": "2026-12-11T04:18:51.319745"
     },
     "reference/private-get_trade_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_trade_history",
-      "hash": "180fbea5407b30813e7d32b36ab8118ecec4925e6e8afaf255c6c9ce2518c951",
-      "last_updated": "2026-12-04T19:43:28.547112"
+      "hash": "903f0ba4ea1a943e67fbd96ab475afea967986dfc6e057eff7b5f505afee1396",
+      "last_updated": "2026-12-11T04:18:52.368538"
     },
     "reference/private-transfer_positions.md": {
       "source_url": "https://docs.derive.xyz/reference/private-transfer_positions",
-      "hash": "2e705109a070bb680532ee324621cfb7b048e8d47d5646fccabe713015b4160b",
-      "last_updated": "2026-12-04T19:43:29.281391"
+      "hash": "09d39f4a2c92e49bd207bc9fc6dcea27bdeafd4e34e5c89fff2d63f356a1c8cf",
+      "last_updated": "2026-12-11T04:18:53.154564"
     },
     "reference/private-get_withdrawal_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_withdrawal_history",
-      "hash": "120e165adcc6adffc1800d834d9f50d37dd928d603d7228a13a1df3548f885c3",
-      "last_updated": "2026-12-04T19:43:30.829565"
+      "hash": "40ff9692be916dbe35cd21e9e37dcea9ebb908d153cc81ba4c9db90c929756df",
+      "last_updated": "2026-12-11T04:18:55.043667"
     },
     "reference/private-get_rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_rfqs",
-      "hash": "e291cab3e652b79f6780de6db75cc6d7a8d107bb1034472874749034a164c85a",
-      "last_updated": "2026-12-04T19:43:32.872959"
+      "hash": "c5aabb04547247cb2e725401fc0ce6e534f2204d0e73994b8e1ed53883aaa79b",
+      "last_updated": "2026-12-11T04:18:56.113389"
     },
     "reference/private-edit_session_key.md": {
       "source_url": "https://docs.derive.xyz/reference/private-edit_session_key",
-      "hash": "feaddb1583c556f7a743d034cc3c7193219841477008f13c5e4016fdee767acb",
-      "last_updated": "2026-12-04T19:43:33.758158"
+      "hash": "c1fb9b5968aba9b90fac59e498ae70a92aa355c91a3f9cbc847a067ebc77bc14",
+      "last_updated": "2026-12-11T04:18:56.796300"
     },
     "reference/private-get_collaterals.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_collaterals",
-      "hash": "e6e4f4333917870b341fa37da1f8c2e1599d10c437e9fdf313025b077a3a57e7",
-      "last_updated": "2026-12-04T19:43:35.382570"
+      "hash": "4f6c2f1ddbdd3557c601ff32774489fbba3230af130d0327bbb8435001c10d2d",
+      "last_updated": "2026-12-11T04:18:57.468832"
     },
     "reference/private-get_erc20_transfer_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_erc20_transfer_history",
-      "hash": "5151fdd688c6743ea85f17a65f4a8e62ceddf697f8749a1d06f64089597e1205",
-      "last_updated": "2026-12-04T19:43:38.236866"
+      "hash": "70757a1c44a170dbdc91d09efe60ffd500cfb3958f3745ceda709f810016099f",
+      "last_updated": "2026-12-11T04:18:58.817524"
     },
     "reference/private-get_quotes.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_quotes",
-      "hash": "01d2bb8e04f820c250c546d973644c3b3b00daee4082ff6926e3dcecf71b9551",
-      "last_updated": "2026-12-04T19:43:39.457739"
+      "hash": "48f7ca4cdffa6624ee88327c42c053dbef3c35ebfb4b8564724aaded17941e21",
+      "last_updated": "2026-12-11T04:18:59.500221"
     },
     "reference/private-poll_rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/private-poll_rfqs",
-      "hash": "c67897525d3642fcff06bf528ee92031916ce29b54112e8c7c0e73e2eb843a8f",
-      "last_updated": "2026-12-04T19:43:41.902425"
+      "hash": "603b68b5fd3fd67100c96011ed6e912066d454c7a2eb0227bd4314f6bf4c25ad",
+      "last_updated": "2026-12-11T04:19:00.186363"
     },
     "reference/private-get_funding_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_funding_history",
-      "hash": "975fc93e4a76b9c49f83decc18513bf08f2f6b38d0a9d71d4a19640ee4ffae76",
-      "last_updated": "2026-12-04T19:43:42.616730"
+      "hash": "88e65849ee15e4f5a2515ed4786f43b99a065234d70a3865b86f18b9d2409443",
+      "last_updated": "2026-12-11T04:19:00.870660"
     },
     "reference/private-send_rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/private-send_rfq",
-      "hash": "aebe97e98b750494fd23afb8edbdbb9ef868638103b2c5bf9461f6c8f5eb6b30",
-      "last_updated": "2026-12-04T19:43:43.484149"
+      "hash": "ba57de3715d047f0f7a022d1f0fb14032f625783533d98bf9afbdda95ef4c0b9",
+      "last_updated": "2026-12-11T04:19:01.576070"
     },
     "reference/private-get_interest_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_interest_history",
-      "hash": "45527250ce2c06c54f56d3102e9e5d51782c6a726f713b772ed8e6935f7e1a56",
-      "last_updated": "2026-12-04T19:43:45.452689"
+      "hash": "bf98ad5591fc6c1685ae068bf0ffdca6b106a30e256f53fe32363eeafc04568b",
+      "last_updated": "2026-12-11T04:19:02.405847"
     },
     "reference/private-get_margin.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_margin",
-      "hash": "c1078cad8452235127fa329632c1d18a4f55660ce626f9941fa296e4f0d24238",
-      "last_updated": "2026-12-04T19:43:46.166875"
+      "hash": "3746c65540870b655afccdd75f27e4c3a44f31f0c4416ee5112612a907ece3d1",
+      "last_updated": "2026-12-11T04:19:03.106874"
     },
     "reference/private-send_quote.md": {
       "source_url": "https://docs.derive.xyz/reference/private-send_quote",
-      "hash": "7c27d7e70a8ef5733108dc6061fa3e9060c95046f7aa2441c40f3a5f3125a0c7",
-      "last_updated": "2026-12-04T19:43:48.940149"
+      "hash": "c82bec25f030a355342a67abee18b7872e56d20add026c2d7c8974e73822755d",
+      "last_updated": "2026-12-11T04:19:04.524199"
     },
     "reference/private-poll_quotes.md": {
       "source_url": "https://docs.derive.xyz/reference/private-poll_quotes",
-      "hash": "19df471a8dd1e77a28eea60171f204c68bcb5b92c25158aa742a2e8f1a809d03",
-      "last_updated": "2026-12-04T19:43:49.991981"
+      "hash": "e411a8019f000032e7ce2ae87ab789fd4a21a306dcaa1efb0f58b9cfffa95595",
+      "last_updated": "2026-12-11T04:19:06.050775"
     },
     "reference/private-get_mmp_config.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_mmp_config",
-      "hash": "deda50dd63c34ac8c4c021ee78b05e5b7a5f321b1450a0a070cfc1ac5e8c9a0a",
-      "last_updated": "2026-12-04T19:43:51.420616"
+      "hash": "3091b185005232efdbd3a5539f2b70540e3d95516ed3885204e811545f88ca85",
+      "last_updated": "2026-12-11T04:19:06.777041"
     },
     "reference/private-get_option_settlement_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_option_settlement_history",
-      "hash": "003f75dfb4dfc78c07f307515072a76492e9a370e41d265e7c1427e63c198c50",
-      "last_updated": "2026-12-04T19:43:52.204401"
+      "hash": "e83a15566e90159c19e7b1c130b5e15435f1033feaac59d4ea2b2a5e9b01c9da",
+      "last_updated": "2026-12-11T04:19:07.529382"
     },
     "reference/private-get_positions.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_positions",
-      "hash": "243463be3dda2a7da2c6245aa67ddb66ec975805700b0daf02f9ce03f39f3b2e",
-      "last_updated": "2026-12-04T19:43:52.849640"
+      "hash": "28f5b5f518553a49a8a19a0eb01aa7b7af2d5a2656768edc5a583c354357a608",
+      "last_updated": "2026-12-11T04:19:08.211848"
     },
     "reference/private-get_subaccount_value_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_subaccount_value_history",
-      "hash": "fdb7a1d5b4cfc3960336313583441070e6877f8ab8eecd06c6a3d1d00a317521",
-      "last_updated": "2026-12-04T19:43:53.586279"
+      "hash": "31de0df3c144a3d667256515d2116a77cf93918a00d2483b5286e31ceb3d6b1d",
+      "last_updated": "2026-12-11T04:19:08.920146"
     },
     "reference/private-rfq_get_best_quote.md": {
       "source_url": "https://docs.derive.xyz/reference/private-rfq_get_best_quote",
-      "hash": "9b6d09d4120f5aa8310321d3ce3b1e967c877071c102d21fdefbe63cae1d3671",
-      "last_updated": "2026-12-04T19:43:54.315531"
+      "hash": "a167cd40ab2d57cd180b2e2d3a9cc7992d055fe265eb50a8b343142350a6b94d",
+      "last_updated": "2026-12-11T04:19:09.670419"
     },
     "reference/private-liquidate.md": {
       "source_url": "https://docs.derive.xyz/reference/private-liquidate",
-      "hash": "996b753a59d0dc5732eda645885dbdd3c58e431a6f53f64143295bfce55465d7",
-      "last_updated": "2026-12-04T19:43:56.613948"
+      "hash": "14c4bea48d10fc4e00d51da71345f74cd903d8fc1b10d2fd9db0f01883e32d6f",
+      "last_updated": "2026-12-11T04:19:10.666755"
     },
     "reference/private-order_quote.md": {
       "source_url": "https://docs.derive.xyz/reference/private-order_quote",
-      "hash": "1051c0ca3c86f30f67a60003e251df7ed32bbbdd9b84abb145014f78798157bf",
-      "last_updated": "2026-12-04T19:43:57.511107"
+      "hash": "16a57b43ce994a6b639bd1fc53039e9b06523744ecf7e29824b6f42511d3e763",
+      "last_updated": "2026-12-11T04:19:11.405390"
     },
     "reference/private-reset_mmp.md": {
       "source_url": "https://docs.derive.xyz/reference/private-reset_mmp",
-      "hash": "9d34cf03be1093879b9ece51f8e6fabf4c327022ce58897a333965463650f552",
-      "last_updated": "2026-12-04T19:44:00.327138"
+      "hash": "7a9837b00254966c9c36988213b281019d4efbb50545a57ef4fb17482d90c0f5",
+      "last_updated": "2026-12-11T04:19:12.364021"
     },
     "reference/private-session_keys.md": {
       "source_url": "https://docs.derive.xyz/reference/private-session_keys",
-      "hash": "00b21560b19da1663206c6772ecf93c6de6566616fb9e342d7127cde4f17d04b",
-      "last_updated": "2026-12-04T19:44:01.054068"
+      "hash": "522a6e3edbf14237ee1f8b207e9ccb6716edd6101e739390eb2bb8607c3cb953",
+      "last_updated": "2026-12-11T04:19:13.042225"
     },
     "reference/private-set_mmp_config.md": {
       "source_url": "https://docs.derive.xyz/reference/private-set_mmp_config",
-      "hash": "e852c10ca1890d66bed039b9cf828f6154e758fc2485053cfb0c1d6bb771e324",
-      "last_updated": "2026-12-04T19:44:02.105683"
+      "hash": "1308dc7d61623675f51f2ba352e43179a1ce7222f564081c578e177b72d1bf8f",
+      "last_updated": "2026-12-11T04:19:13.990276"
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-10T01:26:01.180630",
-    "duration_seconds": 173.955347,
+    "completed_at": "2026-12-11T04:19:23.254718",
+    "duration_seconds": 157.653799,
     "pages_total": 291,
     "pages_fetched": 133,
     "pages_failed": 158,
@@ -833,6 +833,6 @@
       "https://docs.derive.xyz/reference/error-codes"
     ]
   },
-  "last_updated": "2026-12-10T01:26:01.180653",
+  "last_updated": "2026-12-11T04:19:23.254746",
   "source": "https://docs.derive.xyz"
 }

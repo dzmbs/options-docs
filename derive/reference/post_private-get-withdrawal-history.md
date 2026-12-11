@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.derive.xyz/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.derive.xyz/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -295,9 +303,7 @@ components:
             - string
             - 'null'
         hold_reason:
-          description: >-
-            `no_route`, `route_unavailable`, `external_only` or `dust`; set only
-            when `held`.
+          description: '`no_route`, `route_unavailable` or `dust`; set only when `held`.'
           type:
             - string
             - 'null'

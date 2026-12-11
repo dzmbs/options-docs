@@ -3499,7 +3499,7 @@ Push Data Example
 | > msg | String | Error Message, The default is "" |
 | > tradeQuoteCcy | String | The quote currency used for trading. |
 | > outcome | String | The market outcome the user traded on.`yes``no`Only applicable to `EVENTS` |
-| > riskBypassResult | String | Only applicable to specific users. For details, please contact your relationship manager (RM). Returns `""` when not applicable. |
+| > riskBypassResult | String | Only applicable to specific users. For details, please contact your relationship manager (RM). Returns `""` when not applicable.`1`: Risk Bypass successfully applied`2`: IMR Gate Ratio below eligibility threshold`3`: Adjusted equity below minimum threshold`4`: Borrowing limit exceeded`5`: Per-order value limit exceeded`6`: Cumulative Risk Bypass order value limit exceeded`7`: Platform-level Risk Bypass disabled`8`: Order type not supported by Risk Bypass`9`: Auto-borrow disabled in Multi-currency margin or Portfolio margin`10`: Multiple margin currencies included in a batch request under Spot mode or Futures mode`11`: Risk Bypass temporarily unavailable |
 
 
  For market orders, it's likely the orders channel will show order state as "filled" while showing the "last filled quantity (fillSz)" as 0.
