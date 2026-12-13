@@ -352,13 +352,13 @@
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-12T04:01:40.573528",
-    "duration_seconds": 90.118168,
+    "completed_at": "2026-12-13T02:39:17.122991",
+    "duration_seconds": 81.224994,
     "pages_total": 70,
     "pages_fetched": 70,
     "pages_failed": 0,
     "failed_pages": []
   },
-  "last_updated": "2026-12-12T04:01:40.573545",
+  "last_updated": "2026-12-13T02:39:17.123008",
   "source": "https://developers.binance.com/docs/derivatives/options-trading"
 }
