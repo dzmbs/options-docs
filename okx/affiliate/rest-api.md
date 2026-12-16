@@ -22,15 +22,17 @@ GET /api/v5/affiliate/performance/summary?periodType=total
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| periodType | String | No | Stats window for all summary fields except `uTime`.`last_7d``last_30d``this_month``last_month``total``today``this_week``custom`: pass `begin` and `end` to define a custom window.The default is `total`. |
-| begin | String | Conditional | Custom stats-window start, Unix timestamp in millisecond format. Required when `periodType=custom`, together with `end`. Inclusive. |
-| end | String | Conditional | Custom stats-window end, Unix timestamp in millisecond format. Required when `periodType=custom`, together with `begin`. Inclusive. |
+| periodType | String | No | Stats window for all summary fields except `uTime`.`last_7d``last_30d``this_month``last_month``total``today``this_week``custom`: pass `begin` and `end` to define a custom window.When omitted, defaults to `custom` if both `begin` and `end` are supplied, otherwise `total` if neither is supplied. |
+| begin | String | Conditional | Custom statistics start date, supplied as a Unix timestamp in milliseconds. The server extracts its UTC calendar date; the time of day is not used for statistics. The extracted start date is included. Required when `periodType=custom`, together with `end`. |
+| end | String | Conditional | Custom statistics end date, supplied as a Unix timestamp in milliseconds. The server extracts its UTC calendar date; the time of day is not used for statistics. The extracted end date is included, even if the timestamp is midnight. Required when `periodType=custom`, together with `begin`. |
 
 When `periodType=custom`, supply both `begin` and `end`. Supplying only one returns `50014`.
 
 For all other `periodType` values, server-defined windows are used; passing `begin` or `end` together with an explicit non-`custom` `periodType` is rejected as a parameter error.
 
 `periodType` / `begin` / `end` filter the statistics window for all summary fields (`inviteeCnt`, `depAmt`, `details.*`). `uTime` always reflects the latest data snapshot regardless of the window.
+
+Custom statistics are date-based, not an intraday timestamp-range query. UTC date extraction does not change the underlying UTC+8 business-day aggregation. See [CPS statistics date granularity](#affiliate-cps-statistics-date-granularity) for examples and inclusive-end behavior.
 
 Query parameters not listed above are rejected as a parameter error.
 
@@ -85,8 +87,8 @@ Response Example
 | > commissionCategory | String | Commission calculation category.`SPOT``DERIVATIVE``BSC` |
 | > firstTraderCnt | String | Count of invitees whose lifetime-first trade occurred within the selected window, scoped to this `commissionCategory`. Each invitee can contribute at most once in their lifetime. |
 | > traderCnt | String | Number of invitees who traded in this `commissionCategory` bucket within the selected window. Period-scoped. |
-| > vol | String | Trading volume in this `commissionCategory` bucket within the selected window, unit in `USDT`. Period-scoped — distinct from `totalVol` on `/invitee/list` and `/sub-affiliate/list` which is lifetime cumulative. |
-| > commission | String | Commission earned in this `commissionCategory` bucket within the selected window, unit in `USDT`. Period-scoped — distinct from `totalCommission` on other endpoints which is lifetime cumulative. |
+| > vol | String | Trading volume in this `commissionCategory` bucket within the selected statistics window, unit in `USDT`. |
+| > commission | String | Commission earned in this `commissionCategory` bucket within the selected statistics window, unit in `USDT`. |
 
 ### Get the invitee's detail
 
@@ -187,8 +189,8 @@ GET /api/v5/affiliate/invitee/list?page=1&kycStatus=verified
 | page | String | No | 1-indexed page number. The default is `1`. Empty, non-numeric or non-positive values are treated as `1`. |
 | limit | String | No | Items per page. The default is `100`, and the maximum is `1000`.A numeric value greater than `1000` is rejected as a parameter error. Non-numeric values fall back to the default, and values below `1` are treated as `1`. |
 | periodType | String | No | Stats window.`last_7d``last_30d``this_month``last_month``total``today``this_week``custom`: pass `begin` and `end` to define a custom window. |
-| begin | String | Conditional | Custom stats-window start, Unix timestamp in millisecond format. Required when `periodType=custom`, together with `end`. Inclusive. |
-| end | String | Conditional | Custom stats-window end, Unix timestamp in millisecond format. Required when `periodType=custom`, together with `begin`. Inclusive. |
+| begin | String | Conditional | Custom statistics start date, supplied as a Unix timestamp in milliseconds. The server extracts its UTC calendar date; the time of day is not used for statistics. The extracted start date is included. Required when `periodType=custom`, together with `end`. |
+| end | String | Conditional | Custom statistics end date, supplied as a Unix timestamp in milliseconds. The server extracts its UTC calendar date; the time of day is not used for statistics. The extracted end date is included, even if the timestamp is midnight. Required when `periodType=custom`, together with `begin`. |
 | commissionCategory | String | No | Commission calculation category.`SPOT``DERIVATIVE``BSC` |
 | orderBy | String | No | Sort field.`cTime``depAmt``vol``fee``rebate`The default is `cTime`. |
 | orderDir | String | No | Sort direction.`asc``desc`The default is `desc`. |
@@ -200,11 +202,15 @@ GET /api/v5/affiliate/invitee/list?page=1&kycStatus=verified
 
 When `periodType=custom`, supply both `begin` and `end`. Supplying only one returns `50014`.
 
+When `periodType` is omitted, supplying both `begin` and `end` selects `custom`; omitting both selects `total`.
+
 For all other `periodType` values, server-defined windows are used; passing `begin` or `end` together with an explicit non-`custom` `periodType` is rejected as a parameter error. The window between `begin` and `end` must not exceed 90 days. `begin` cannot be earlier than 180 days from now.
+
+Custom statistics are date-based, not an intraday timestamp-range query. UTC date extraction does not change the underlying UTC+8 business-day aggregation. See [CPS statistics date granularity](#affiliate-cps-statistics-date-granularity) for examples and inclusive-end behavior.
 
 Query parameters not listed above are rejected as a parameter error. To look up specific invitees, use `uid`.
 
-Supply both `joinTimeBegin` and `joinTimeEnd` or neither. `joinTimeBegin` equal to `joinTimeEnd` is a valid single-point range. The `joinTimeBegin` / `joinTimeEnd` span must not exceed 90 days, and `joinTimeBegin` cannot be earlier than 180 days from now.
+Supply both `joinTimeBegin` and `joinTimeEnd` or neither. Unlike the statistics bounds, these filters retain the supplied time-of-day boundaries and are not reduced to dates. `joinTimeBegin` equal to `joinTimeEnd` is a valid single-point range. The `joinTimeBegin` / `joinTimeEnd` span must not exceed 90 days, and `joinTimeBegin` cannot be earlier than 180 days from now.
 
 Response Example
 
@@ -249,10 +255,10 @@ Response Example
 | feeTierRank | String | Cross-category fee tier ranking integer (`0` = lowest, `13` = highest). Does not distinguish regular vs VIP — for the categorized label use `level` on Get the invitee's detail. |
 | kycStatus | String | KYC status.`unverified``verified` |
 | kycTime | String | KYC2 verification timestamp, Unix timestamp in millisecond format. `""` if user has not passed KYC2. |
-| depAmt | String | Total deposit amount, unit in `USDT`. |
-| totalVol | String | Total trading volume, unit in `USDT`. |
-| totalFee | String | Total trading fees, unit in `USDT`. |
-| totalCommission | String | Total commission earned from this invitee, unit in `USDT`. |
+| depAmt | String | Deposit amount within the selected statistics window, unit in `USDT`. |
+| totalVol | String | Trading volume within the selected statistics window, unit in `USDT`. The `total` prefix does not override the selected window. |
+| totalFee | String | Trading fees within the selected statistics window, unit in `USDT`. |
+| totalCommission | String | Commission earned from this invitee within the selected statistics window, unit in `USDT`. |
 | isCompliant | Boolean | Whether the invitee is permitted under regional compliance rules.`true`: unrestricted`false`: restricted due to KYC entity or jurisdiction (e.g. sanctioned region) |
 
 ### Get invitee relation
