@@ -1046,7 +1046,8 @@ Submit originator information to unlock a deposit locked under the Travel Rule. 
 | > origDob | String | Conditional | Originator date of birth, or date of incorporation / registration for a legal entity, `YYYY-MM-DD`. |
 | > origPob | String | Conditional | Originator place of birth, or country of registration for a legal entity. ISO 3166-1 alpha-2 code, e.g. `SG`. |
 | > origNationality | String | Conditional | Originator nationality. ISO 3166-1 alpha-2 code, e.g. `SG`. Required for a natural person. |
-| > brazilClassificationCode | String | Conditional | Transfer purpose code. For deposits below USD 50,000, use an Annex I code. For deposits of USD 50,000 or more, use an Annex II code. Optional for OKX Brazil users for now; will become required. |
+| > origCompanyType | String | Conditional | Select Annex III business type code. See Travel Rule API reference values for the allowed values. |
+| > brazilClassificationCode | String | Conditional | Transfer purpose code. For deposits below USD 50,000, use an Annex I code. For deposits of USD 50,000 or more, use an Annex II code. See Travel Rule API reference values for the allowed values. |
 
 Request Example
 

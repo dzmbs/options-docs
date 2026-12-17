@@ -180,8 +180,8 @@ components:
 
 ## Related topics
 
-- [Rate Limits for Integrators and Market Makers](https://docs.derive.xyz/integrators/trading/rate-limits.md)
 - [Orderbook Trading](https://docs.derive.xyz/trading/order-types.md)
+- [Rate Limits for Integrators and Market Makers](https://docs.derive.xyz/integrators/trading/rate-limits.md)
 - [private/cancel_all_vault_requests](https://docs.derive.xyz/api-reference/vault-shareholders/privatecancel_all_vault_requests.md)
 
 

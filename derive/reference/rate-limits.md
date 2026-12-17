@@ -30,15 +30,15 @@ Every method carries a rate-limit **class** (shown on each method's page in the 
 | `endpoint` | A method with its own dedicated per-method budget | Per-`(wallet, method)` budget |
 | `custom` | Methods that apply their own limiting logic | Method-specific |
 
-Across the 134 JSON-RPC methods the classes are distributed:
+Across the 142 JSON-RPC methods the classes are distributed:
 
 > [card] non\_matching
 >
-> **98** methods
+> **105** methods
 
 > [card] matching
 >
-> **5** methods
+> **6** methods
 
 > [card] proven
 >
@@ -52,9 +52,10 @@ Across the 134 JSON-RPC methods the classes are distributed:
 >
 > **1** method
 
-> [accordion] matching (5)
+> [accordion] matching (6)
 >
-> `order`, `replace`, `cancel`, `cancel_by_instrument`, `cancel_by_nonce`. All
+> `order`, `replace`, `batch_order`, `cancel`, `cancel_by_instrument`,
+> `cancel_by_nonce`. All
 > order-flow writes share one per-wallet matching budget, regardless of how
 > many connections or session keys the wallet has open.
 
@@ -104,8 +105,10 @@ A request budget is a **fixed window**. The number of points available in each w
 points_per_window = TPS × window_seconds
 ```
 
-Every request costs **one point**; there is no per-method weight table. When the window
-elapses the budget resets. Because it is a fixed window (not a sliding one), a client can
+Every request costs **one point**, except `private/batch_order`. A batch costs **50 matching
+points**, whatever its size, and only if the window still has 50 points left. A batch refused
+for lack of points costs nothing, and its error `data` gives the points needed and remaining.
+When the window elapses the budget resets. Because it is a fixed window (not a sliding one), a client can
 briefly emit up to two windows' worth of requests across a window boundary.
 
 ## Tier 2 — Per-instrument order-rate limit

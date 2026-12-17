@@ -12,8 +12,8 @@
     },
     "reference/rate-limits.md": {
       "source_url": "https://docs.derive.xyz/reference/rate-limits",
-      "hash": "068a86e6ca7164cc9f3925c283e051b5fc04a8ee6aff7faac19fe6c327b2ce3e",
-      "last_updated": "2026-12-11T04:16:51.825417"
+      "hash": "b7f53434bcf649ebc7a59b4ee4abd6b7b3c4457352c506b60e849bad491604ad",
+      "last_updated": "2026-12-17T17:10:09.357859"
     },
     "reference/protocol-constants.md": {
       "source_url": "https://docs.derive.xyz/reference/protocol-constants",
@@ -202,8 +202,8 @@
     },
     "reference/post_private-cancel-all.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-all",
-      "hash": "7cef948386064123592f9f509a43db85ee5dcccf9d41ab9ebcdeac786f935a4d",
-      "last_updated": "2026-12-11T04:17:30.545837"
+      "hash": "fbad8e84c9435c859902d40cca31e6d3687c0f94d10ebaae635969c1279d9125",
+      "last_updated": "2026-12-17T17:10:52.748692"
     },
     "reference/post_private-cancel-trigger-order.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-trigger-order",
@@ -664,14 +664,19 @@
       "source_url": "https://docs.derive.xyz/reference/private-set_mmp_config",
       "hash": "1308dc7d61623675f51f2ba352e43179a1ce7222f564081c578e177b72d1bf8f",
       "last_updated": "2026-12-11T04:19:13.990276"
+    },
+    "reference/unsubscribe.md": {
+      "source_url": "https://docs.derive.xyz/reference/unsubscribe",
+      "hash": "f991bbf6a044cfc0bee61bbe2fd9bc568979f9ad8280d71dda07478263514da7",
+      "last_updated": "2026-12-17T17:13:00.951650"
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-16T20:17:26.097099",
-    "duration_seconds": 245.558162,
+    "completed_at": "2026-12-17T17:13:15.596908",
+    "duration_seconds": 193.695092,
     "pages_total": 291,
-    "pages_fetched": 133,
-    "pages_failed": 158,
+    "pages_fetched": 134,
+    "pages_failed": 157,
     "failed_pages": [
       "https://docs.derive.xyz/reference/onboard-via-interface",
       "https://docs.derive.xyz/reference/ux-create-or-deposit-to-subaccount",
@@ -810,7 +815,6 @@
       "https://docs.derive.xyz/reference/private-trigger_order",
       "https://docs.derive.xyz/reference/private-update_contact_info",
       "https://docs.derive.xyz/reference/subscribe",
-      "https://docs.derive.xyz/reference/unsubscribe",
       "https://docs.derive.xyz/reference/orderbook-instrument_name-group-depth",
       "https://docs.derive.xyz/reference/ticker-instrument_name-interval",
       "https://docs.derive.xyz/reference/ticker_slim-instrument_name-interval",
@@ -833,6 +837,6 @@
       "https://docs.derive.xyz/reference/error-codes"
     ]
   },
-  "last_updated": "2026-12-16T20:17:26.097126",
+  "last_updated": "2026-12-17T17:13:15.596943",
   "source": "https://docs.derive.xyz"
 }
