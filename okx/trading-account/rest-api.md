@@ -1427,6 +1427,7 @@ Response Example
  "acctLv": "2",
  "acctStpMode": "cancel_maker",
  "autoLoan": false,
+ "caOrdMode": "relist",
  "ctIsoMode": "automatic",
  "enableSpotBorrow": false,
  "greeksType": "PA",
@@ -1468,6 +1469,7 @@ Response Example
 | mainUid | String | Main Account ID of current request. The current request account is main account if uid = mainUid.The current request account is sub-account if uid != mainUid. |
 | acctLv | String | Account mode `1`: Spot mode`2`: Futures mode`3`: Multi-currency margin`4`: Portfolio margin |
 | acctStpMode | String | Account self-trade prevention mode `cancel_maker` `cancel_taker` `cancel_both` The default value is `cancel_maker`. Users can log in to the webpage through the master account to modify this configuration |
+| caOrdMode | String | Corporate action order handling mode`relist`: open limit orders are canceled and a replacement order is placed at the adjusted price and size after the corporate action is processed`cancel_only`: open limit orders are canceled and no replacement order is placedApplies only to stock splits and reverse stock splits processed by the trading system.The default value is `relist`. |
 | posMode | String | Position mode`long_short_mode`: long/short, only applicable to `FUTURES`/`SWAP``net_mode`: net |
 | autoLoan | Boolean | Whether to borrow coins automatically`true`: borrow coins automatically`false`: not borrow coins automatically |
 | greeksType | String | Current display type of Greeks`PA`: Greeks in coins`BS`: Black-Scholes Greeks in dollars |

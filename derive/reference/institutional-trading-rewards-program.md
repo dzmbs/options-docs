@@ -159,6 +159,7 @@ See [Market Maker Protections](https://docs.derive.xyz/integrators/trading/marke
 
 ### How to participate
 
+* **Minimum \$2k deposit required** to participate.
 * **No commitments required.**
 * Contact information: [Google form](https://forms.gle/ivDyhdSUGGWPJsJh7).
 

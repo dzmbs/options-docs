@@ -32,8 +32,8 @@
     },
     "reference/institutional-trading-rewards-program.md": {
       "source_url": "https://docs.derive.xyz/reference/institutional-trading-rewards-program",
-      "hash": "04902e7d10802674d21e95b066c33c5f941fc44e6f16b52c94b4c8aa66785be5",
-      "last_updated": "2026-12-16T04:59:57.073579"
+      "hash": "31b552d0da53a177810a632e520412609c4d7fabaa255a052c4976f8ee113786",
+      "last_updated": "2026-12-22T17:55:14.241968"
     },
     "reference/post_public-get-all-currencies.md": {
       "source_url": "https://docs.derive.xyz/reference/post_public-get-all-currencies",
@@ -672,8 +672,8 @@
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-21T20:12:20.143212",
-    "duration_seconds": 220.67064,
+    "completed_at": "2026-12-22T17:57:39.810233",
+    "duration_seconds": 155.431403,
     "pages_total": 291,
     "pages_fetched": 134,
     "pages_failed": 157,
@@ -837,6 +837,6 @@
       "https://docs.derive.xyz/reference/error-codes"
     ]
   },
-  "last_updated": "2026-12-21T20:12:20.143237",
+  "last_updated": "2026-12-22T17:57:39.810262",
   "source": "https://docs.derive.xyz"
 }
