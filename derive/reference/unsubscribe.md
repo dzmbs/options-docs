@@ -300,8 +300,12 @@ stream data for one of your subaccounts; `{wallet}` channels stream data for you
 > [!NOTE]
 >
 > `{wallet}.block_proposals` streams the [block proposals](https://docs.derive.xyz/trading/rfq.md#block-proposals)
-> that your wallet made or received as `recipient_wallet`. Use your checksummed (EIP-55)
-> wallet address in the channel name. A subscription with any other casing receives nothing.
+> that your wallet made or received as `recipient_wallet`.
+
+> [!NOTE]
+>
+> In `{wallet}.rfqs` and `{wallet}.block_proposals`, use your checksummed (EIP-55) wallet address.
+> A subscription with any other casing fails with an error that gives the checksummed address.
 
 > [!TIP]
 >
@@ -313,7 +317,7 @@ stream data for one of your subaccounts; `{wallet}` channels stream data for you
 
 - [Error Codes](https://docs.derive.xyz/error-codes.md)
 - [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
-- [Connecting over WebSocket](https://docs.derive.xyz/connecting.md)
+- [Wallet rfqs](https://docs.derive.xyz/api-reference/channels/walletrfqs.md)
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

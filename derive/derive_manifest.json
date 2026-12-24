@@ -667,13 +667,13 @@
     },
     "reference/unsubscribe.md": {
       "source_url": "https://docs.derive.xyz/reference/unsubscribe",
-      "hash": "f991bbf6a044cfc0bee61bbe2fd9bc568979f9ad8280d71dda07478263514da7",
-      "last_updated": "2026-12-17T17:13:00.951650"
+      "hash": "e725e2b7eebc07d512003f7b2a12d793a82ba008a7a756d8054e6a7c3e1abec6",
+      "last_updated": "2026-12-24T17:40:00.079560"
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-23T17:51:18.438097",
-    "duration_seconds": 177.895922,
+    "completed_at": "2026-12-24T17:40:07.244261",
+    "duration_seconds": 157.615268,
     "pages_total": 291,
     "pages_fetched": 134,
     "pages_failed": 157,
@@ -837,6 +837,6 @@
       "https://docs.derive.xyz/reference/error-codes"
     ]
   },
-  "last_updated": "2026-12-23T17:51:18.438124",
+  "last_updated": "2026-12-24T17:40:07.244288",
   "source": "https://docs.derive.xyz"
 }
