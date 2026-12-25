@@ -415,9 +415,9 @@ components:
 
 ## Related topics
 
+- [private/get_rfq_limit](https://docs.derive.xyz/api-reference/rfq/privateget_rfq_limit.md)
 - [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
 - [Changelog](https://docs.derive.xyz/changelog.md)
-- [private/get_rfqs](https://docs.derive.xyz/api-reference/rfq/privateget_rfqs.md)
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

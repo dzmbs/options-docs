@@ -30,11 +30,11 @@ Every method carries a rate-limit **class** (shown on each method's page in the 
 | `endpoint` | A method with its own dedicated per-method budget | Per-`(wallet, method)` budget |
 | `custom` | Methods that apply their own limiting logic | Method-specific |
 
-Across the 142 JSON-RPC methods the classes are distributed:
+Across the 143 JSON-RPC methods the classes are distributed:
 
 > [card] non\_matching
 >
-> **105** methods
+> **106** methods
 
 > [card] matching
 >
@@ -140,7 +140,9 @@ Order-flow requests (`order`, `replace`, `cancel`, …) pass a second limiter: a
 * The count resets at 00:00 UTC. A rejected RFQ does not count.
 
 At the limit, `private/send_rfq` returns `-32000`. Its `data` field is a JSON string with `daily_rfq_limit`,
-`rfqs_sent_today` and `reset_timestamp` (the next reset, in milliseconds). This limit is **not** reported by
+`rfqs_sent_today` and `reset_timestamp` (the next reset, in milliseconds).
+
+Read the RFQs that remain today with `private/get_rfq_limit`. This limit is **not** reported by
 `public/getRateLimits`.
 
 ## Open block proposal limit

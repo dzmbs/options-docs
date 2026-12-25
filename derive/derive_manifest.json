@@ -12,8 +12,8 @@
     },
     "reference/rate-limits.md": {
       "source_url": "https://docs.derive.xyz/reference/rate-limits",
-      "hash": "b7f53434bcf649ebc7a59b4ee4abd6b7b3c4457352c506b60e849bad491604ad",
-      "last_updated": "2026-12-17T17:10:09.357859"
+      "hash": "438956b3f3cf11c2a7123969e0d2efff5b16eb4bdbf4fd524938278afaa637ab",
+      "last_updated": "2026-12-25T17:33:52.675332"
     },
     "reference/protocol-constants.md": {
       "source_url": "https://docs.derive.xyz/reference/protocol-constants",
@@ -232,8 +232,8 @@
     },
     "reference/post_private-send-rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-send-rfq",
-      "hash": "ba57de3715d047f0f7a022d1f0fb14032f625783533d98bf9afbdda95ef4c0b9",
-      "last_updated": "2026-12-11T04:17:34.892786"
+      "hash": "ab20bf66795a4c8d2e2e5ac0928094065379e0130d234123a800463602e41c15",
+      "last_updated": "2026-12-25T17:34:31.984298"
     },
     "reference/post_private-cancel-rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-cancel-rfq",
@@ -247,8 +247,8 @@
     },
     "reference/post_private-get-rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-get-rfqs",
-      "hash": "c5aabb04547247cb2e725401fc0ce6e534f2204d0e73994b8e1ed53883aaa79b",
-      "last_updated": "2026-12-11T04:17:37.007595"
+      "hash": "547e2e08ec8de32fae1fbf4e4ae2b303b5b7eb74c09adca7137ab53ff23883dc",
+      "last_updated": "2026-12-25T17:34:33.865138"
     },
     "reference/post_private-poll-rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/post_private-poll-rfqs",
@@ -557,8 +557,8 @@
     },
     "reference/private-get_rfqs.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_rfqs",
-      "hash": "c5aabb04547247cb2e725401fc0ce6e534f2204d0e73994b8e1ed53883aaa79b",
-      "last_updated": "2026-12-11T04:18:56.113389"
+      "hash": "547e2e08ec8de32fae1fbf4e4ae2b303b5b7eb74c09adca7137ab53ff23883dc",
+      "last_updated": "2026-12-25T17:36:14.266141"
     },
     "reference/private-edit_session_key.md": {
       "source_url": "https://docs.derive.xyz/reference/private-edit_session_key",
@@ -592,8 +592,8 @@
     },
     "reference/private-send_rfq.md": {
       "source_url": "https://docs.derive.xyz/reference/private-send_rfq",
-      "hash": "ba57de3715d047f0f7a022d1f0fb14032f625783533d98bf9afbdda95ef4c0b9",
-      "last_updated": "2026-12-11T04:19:01.576070"
+      "hash": "ab20bf66795a4c8d2e2e5ac0928094065379e0130d234123a800463602e41c15",
+      "last_updated": "2026-12-25T17:36:20.648845"
     },
     "reference/private-get_interest_history.md": {
       "source_url": "https://docs.derive.xyz/reference/private-get_interest_history",
@@ -672,8 +672,8 @@
     }
   },
   "fetch_metadata": {
-    "completed_at": "2026-12-24T17:40:07.244261",
-    "duration_seconds": 157.615268,
+    "completed_at": "2026-12-25T17:36:38.775760",
+    "duration_seconds": 173.719229,
     "pages_total": 291,
     "pages_fetched": 134,
     "pages_failed": 157,
@@ -837,6 +837,6 @@
       "https://docs.derive.xyz/reference/error-codes"
     ]
   },
-  "last_updated": "2026-12-24T17:40:07.244288",
+  "last_updated": "2026-12-25T17:36:38.775790",
   "source": "https://docs.derive.xyz"
 }

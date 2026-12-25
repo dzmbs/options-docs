@@ -391,8 +391,8 @@ components:
 ## Related topics
 
 - [RFQ Trading](https://docs.derive.xyz/trading/rfq.md)
-- [private/get_maker_rfq_history](https://docs.derive.xyz/api-reference/rfq/privateget_maker_rfq_history.md)
-- [private/rfq_get_best_quote](https://docs.derive.xyz/api-reference/rfq/privaterfq_get_best_quote.md)
+- [private/get_rfq_limit](https://docs.derive.xyz/api-reference/rfq/privateget_rfq_limit.md)
+- [Changelog](https://docs.derive.xyz/changelog.md)
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.
